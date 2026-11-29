@@ -1021,8 +1021,9 @@
     /* Výběr barevného motivu: kolečko (hlavní barva + pozadí) a název */
     .theme-options {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
+      /* počet sloupců = počet nabízených motivů (v sezóně i Vánoce), nastavuje renderThemeOptions() */
+      grid-template-columns: repeat(var(--theme-count, 4), minmax(0, 1fr));
+      gap: 4px;
     }
 
     .theme-option {
@@ -1501,6 +1502,106 @@
       .advent-window.today:not(.open), .advent-window.shake, .advent-smoke, .advent[open] { animation: none; }
     }
 
+    /* ===== Vánoční motiv: světýlka nahoře + padající sníh (jen hlavní obrazovka) =====
+       Zobrazí se jen při data-theme="vanoce". Okna (profil, filtry…) leží nad tím.
+       Barvy žárovek a vloček jsou pevné (výjimka z pravidla "žádné pevné barvy",
+       platí jen pro vánoční motiv). */
+    .xmas { display: none; }
+    [data-theme="vanoce"] .xmas { display: contents; }
+    [data-theme="vanoce"] body { padding-top: 52px; }
+    [data-theme="vanoce"] .app { position: relative; z-index: 1; }
+
+    .xmas-lights {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 40px;
+      display: flex;
+      pointer-events: none;
+      z-index: 2;
+      overflow: hidden;
+    }
+
+    /* Jeden prověšený kousek drátu se žárovkou uprostřed */
+    .xmas-bulb {
+      position: relative;
+      flex: 1;
+      height: 14px;
+      border-bottom: 2px solid rgba(var(--shadow-rgb), 0.55);
+      border-radius: 0 0 50% 50%;
+    }
+
+    .xmas-bulb::before {   /* objímka */
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 13px;
+      width: 6px;
+      height: 5px;
+      margin-left: -3px;
+      border-radius: 1px;
+      background: rgba(var(--shadow-rgb), 0.7);
+    }
+
+    .xmas-bulb::after {    /* žárovka */
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 17px;
+      width: 10px;
+      height: 15px;
+      margin-left: -5px;
+      border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+      background: var(--bulb);
+      box-shadow: 0 0 8px 2px var(--bulb);
+      animation: xmas-twinkle 2.4s ease-in-out infinite;
+      animation-delay: var(--bulb-delay, 0s);
+    }
+
+    .xmas-bulb:nth-child(5n+1) { --bulb: #E03B3B; --bulb-delay: 0s; }
+    .xmas-bulb:nth-child(5n+2) { --bulb: #F2C94C; --bulb-delay: 0.9s; }
+    .xmas-bulb:nth-child(5n+3) { --bulb: #2E9E5B; --bulb-delay: 1.7s; }
+    .xmas-bulb:nth-child(5n+4) { --bulb: #3B82D6; --bulb-delay: 0.4s; }
+    .xmas-bulb:nth-child(5n+5) { --bulb: #E07A3B; --bulb-delay: 1.3s; }
+
+    @keyframes xmas-twinkle {
+      0%, 100% { opacity: 1; box-shadow: 0 0 9px 3px var(--bulb); }
+      50% { opacity: 0.45; box-shadow: 0 0 2px 0 var(--bulb); }
+    }
+
+    /* Sníh: pevná vrstva za obsahem */
+    .xmas-snow {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .xmas-flake {
+      position: absolute;
+      top: -40px;
+      left: var(--x);
+      color: #9DB8C9;
+      font-size: var(--size);
+      line-height: 1;
+      opacity: 0.85;
+      animation: xmas-fall var(--dur) linear var(--delay) infinite;
+    }
+
+    @keyframes xmas-fall {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      50% { transform: translate(var(--sway), 55vh) rotate(90deg); }
+      100% { transform: translate(0, calc(100vh + 60px)) rotate(180deg); }
+    }
+
+    /* "Omezit pohyb": světýlka svítí bez blikání, vločky stojí */
+    @media (prefers-reduced-motion: reduce) {
+      .xmas-bulb::after { animation: none; }
+      .xmas-flake { animation: none; top: var(--y); }
+    }
+
     @media (max-width: 600px) {
       .advent {
         width: 100%;
@@ -1525,6 +1626,11 @@
   </style>
 </head>
 <body>
+  <!-- Vánoční motiv: světýlka a sníh (jen při motivu Vánoce, vytvoří je skript) -->
+  <div class="xmas" aria-hidden="true">
+    <div class="xmas-lights" id="xmas-lights"></div>
+    <div class="xmas-snow" id="xmas-snow"></div>
+  </div>
   <main class="app">
     <!-- „🧪 TEST": jen na stagingu (testovací databáze), zůstává nahoře i při posouvání -->
     <div class="env-badge" id="env-badge" hidden>🧪 TEST</div>
@@ -3839,16 +3945,55 @@
       themeOptionsBox.appendChild(button);
     });
 
+    // Vánoce se nabízí jen v sezóně (1. 12. – 6. 1.); vybraný motiv se ukáže vždy
     function renderThemeOptions() {
       const current = loadThemeCode();
       const active = document.documentElement.dataset.theme || current;
+      const today = themeToday();
+      let count = 0;
       themeOptionsBox.querySelectorAll(".theme-option").forEach(b => {
         const on = b.dataset.theme === active;
+        b.hidden = !on && !isThemeAvailable(b.dataset.theme, today);
+        if (!b.hidden) count++;
         b.classList.toggle("active", on);
         b.setAttribute("aria-pressed", String(on));
       });
+      themeOptionsBox.style.setProperty("--theme-count", count);
     }
     renderThemeOptions();
+
+    // Vánoční výzdoba: 18 žárovek nahoře a 16 vloček (pevné pozice, aby to vypadalo vždy stejně).
+    // Viditelná je jen při motivu Vánoce (CSS [data-theme="vanoce"]).
+    (function buildChristmasDecor() {
+      const lights = document.getElementById("xmas-lights");
+      for (let i = 0; i < 18; i++) {
+        const bulb = document.createElement("span");
+        bulb.className = "xmas-bulb";
+        lights.appendChild(bulb);
+      }
+      const snow = document.getElementById("xmas-snow");
+      // [vlevo %, nahoře % (stojící sníh), velikost px, doba pádu s, zpoždění s, houpání px]
+      const flakes = [
+        [4, 12, 14, 16, -2, 18], [11, 58, 10, 21, -11, -14], [18, 30, 18, 18, -6, 22],
+        [26, 80, 12, 24, -15, -18], [33, 8, 16, 19, -9, 16], [41, 46, 11, 22, -3, -20],
+        [48, 70, 20, 17, -13, 14], [55, 22, 12, 23, -7, -16], [62, 90, 15, 20, -17, 20],
+        [69, 38, 10, 25, -4, -12], [76, 64, 17, 18, -12, 18], [83, 16, 12, 22, -8, -22],
+        [90, 52, 14, 19, -1, 16], [96, 84, 11, 24, -19, -14], [37, 96, 13, 21, -10, 12],
+        [72, 4, 19, 17, -14, -18]
+      ];
+      flakes.forEach(([x, y, size, dur, delay, sway]) => {
+        const flake = document.createElement("span");
+        flake.className = "xmas-flake";
+        flake.textContent = "❄︎";
+        flake.style.setProperty("--x", x + "%");
+        flake.style.setProperty("--y", y + "%");
+        flake.style.setProperty("--size", size + "px");
+        flake.style.setProperty("--dur", dur + "s");
+        flake.style.setProperty("--delay", delay + "s");
+        flake.style.setProperty("--sway", sway + "px");
+        snow.appendChild(flake);
+      });
+    })();
 
     // ----- Skrytý přepínač: "tohle zařízení se nepočítá" do statistik -----
     // 5 klepnutí (do 3 sekund) na "Návštěvy počítám anonymně…" v profilu. Používá stejné

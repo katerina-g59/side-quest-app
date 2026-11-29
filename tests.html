@@ -131,7 +131,13 @@
       // ===== Barevné motivy: je všechno čitelné? =====
       // Kontrast podle WCAG: běžný text potřebuje poměr aspoň 4,5 (1 = stejné barvy, 21 = černá na bílé)
       check("Kontrola výpočtu: černá na bílé = 21", Math.round(contrastRatio("#000000", "#FFFFFF")), 21);
-      check("Motivy: Víno, Levandule, Šalvěj, Noc", Object.values(THEMES).map(t => t.name), ["Víno", "Levandule", "Šalvěj", "Noc"]);
+      check("Motivy: Víno, Levandule, Šalvěj, Noc, Vánoce", Object.values(THEMES).map(t => t.name), ["Víno", "Levandule", "Šalvěj", "Noc", "Vánoce 🎄"]);
+      // Vánoční motiv jen v sezóně 1. 12. – 6. 1.
+      check("Vánoce: 30. 11. → ještě ne", isThemeAvailable("vanoce", "2026-11-30"), false);
+      check("Vánoce: 1. 12., 24. 12., 31. 12. → ano", ["2026-12-01", "2026-12-24", "2026-12-31"].map(d => isThemeAvailable("vanoce", d)), [true, true, true]);
+      check("Vánoce: 1. 1. a 6. 1. → ještě ano", ["2027-01-01", "2027-01-06"].map(d => isThemeAvailable("vanoce", d)), [true, true]);
+      check("Vánoce: 7. 1. a léto → ne", ["2027-01-07", "2027-07-15"].map(d => isThemeAvailable("vanoce", d)), [false, false]);
+      check("Běžné motivy jsou dostupné vždy", ["vino", "levandule", "salvej", "noc"].map(c => isThemeAvailable(c, "2027-07-15")), [true, true, true, true]);
       Object.values(THEMES).forEach(theme => {
         THEME_PAIRS.forEach(([fg, bg, label]) => {
           const ratio = contrastRatio(theme[fg], theme[bg]);

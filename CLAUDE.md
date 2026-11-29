@@ -85,6 +85,25 @@ A small web page that gives overwhelmed young women working in corporate a rando
     - **The share image (Instagram story) always stays brand wine** (owner's decision);
       the canvas uses fixed colours, not the theme.
     - **Same icon:** the home-screen icon and manifest stay wine.
+  - **🎄 Vánoce (seasonal theme, Dec 2026):** a 5th swatch „Vánoce 🎄" (palette
+    „Jedlička": green `#1E5631`, background `#FBF6EC`, text `#1F2A24`, card `#F3D6D3`).
+    - **Season:** offered only **1. 12. – 6. 1.** (Prague date, or `?datum=` when testing;
+      `isChristmasSeason` / `isThemeAvailable` / `themeToday` in `themes.js`). Out of season
+      the swatch is hidden (the picker's column count follows the visible swatches).
+      It's never switched on automatically.
+    - **After the season:** choosing Vánoce remembers the previous theme in localStorage
+      `sideQuestThemeBefore`; from 7. 1. `loadThemeCode()` quietly switches back to it (and
+      saves it). Unknown → Víno.
+    - **Decorations (main screen only):** 18 twinkling Christmas lights along the top of
+      the page (`#xmas-lights`, they scroll away with the page) and 16 snowflakes slowly
+      falling behind the content (`#xmas-snow`, fixed, `pointer-events: none`; `.app` sits
+      above with `z-index: 1`). Shown only via `[data-theme="vanoce"]`; popups cover them.
+      Reduced motion: the lights glow without twinkling, the flakes stand still.
+    - The share image stays wine. Statistics event `theme-vanoce` (automatic, from `THEMES`).
+    - **Filming before the season:** the live site with `?datum=2026-12-05` shows the
+      swatch; opening the app again without `?datum=` (before 1. 12.) goes back to the
+      previous theme.
+    - Next year it comes back by itself (the dates repeat every year).
   - **Still to do:** a better photo crop (see roadmap).
 - **„🌟 Quest dne" (Nov 2026):** one shared quest for everyone per day.
   - **Placement (owner's choice):** a compact 44 px outline pill „🌟 Quest dne"
@@ -400,7 +419,7 @@ A small web page that gives overwhelmed young women working in corporate a rando
   - It also checks the **Advent rules**: the window order, unlocking on 30. 11. / 1.,
     12.–13., 24. and 25.–31. 12. / 2. 1., and the contrast of the number on the warm
     light.
-  - It shows ✅/❌ plus „68 / 68 prošlo ✅".
+  - It shows ✅/❌ plus „80 / 80 prošlo ✅" (incl. the Vánoce season dates).
   - **After changing a theme colour, open `tests.html`.** In Šalvěj the green was
     darkened to `#44604C` because the first shade only reached 4.2 on the card.
   - **Open it after every change to the streak.** New cases go in as more `check(...)`
@@ -645,7 +664,7 @@ No frameworks, no build step, nothing to install. Supabase is called with a plai
   - `share`: the share window opened
   - `feedback-sent`: only after a successful send
   - `profile-opened`
-  - `theme-vino` / `theme-levandule` / `theme-salvej` / `theme-noc`: only when the theme
+  - `theme-vino` / `theme-levandule` / `theme-salvej` / `theme-noc` / `theme-vanoce`: only when the theme
     actually changes
   - `advent-opened` (the calendar opened), `advent-window` (a window opened for the first
     time), `advent-done` (Hotovo in the calendar)
@@ -724,7 +743,9 @@ No frameworks, no build step, nothing to install. Supabase is called with a plai
     shadows and hovers; `--backdrop` is behind popups
   - **Never hard-code a colour in CSS** (it would break the other themes, especially
     Noc, where the roles swap: dark background, light text, yellow main colour).
-  - The only fixed colours are on the share image canvas, which is always wine.
+  - The only fixed colours are on the share image canvas (always wine), the Advent warm
+    light / snow, and the Vánoce decorations (bulbs `#E03B3B #F2C94C #2E9E5B #3B82D6
+    #E07A3B`, flakes `#9DB8C9`).
 - Fonts (Google Fonts): Playfair Display for headings and quest text, Montserrat for
   everything else.
 - Must also look good on a phone.

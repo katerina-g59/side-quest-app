@@ -1,4 +1,4 @@
-// ===== Barevné motivy (Víno, Levandule, Šalvěj, Noc) =====
+// ===== Barevné motivy (Víno, Levandule, Šalvěj, Noc + sezónní Vánoce) =====
 // Samostatný soubor: používá ho appka (index.html, hned v <head>, aby barvy neproblikly)
 // i testovací stránka (tests.html, kontrola čitelnosti). Musí ležet ve stejné složce.
 //
@@ -30,18 +30,68 @@ const THEMES = {
     name: "Noc",
     wine: "#F2C94C", cream: "#1F1A24", brown: "#F1E7DA", pink: "#352B3A", field: "#2A2430",
     shadowRgb: "0, 0, 0", wineRgb: "242, 201, 76", pinkRgb: "53, 43, 58", backdrop: "rgba(0, 0, 0, 0.65)"
+  },
+  vanoce: {
+    // Vánoční motiv „Jedlička": jen v sezóně 1. 12. – 6. 1. (viz isThemeAvailable).
+    // Na hlavní obrazovce k němu patří světýlka a padající sníh.
+    name: "Vánoce 🎄",
+    season: "christmas",
+    wine: "#1E5631", cream: "#FBF6EC", brown: "#1F2A24", pink: "#F3D6D3", field: "#FFFDF8",
+    shadowRgb: "31, 42, 36", wineRgb: "30, 86, 49", pinkRgb: "243, 214, 211", backdrop: "rgba(31, 42, 36, 0.55)"
   }
 };
 
 // Na stagingu se motiv ukládá zvlášť (storageKey z env.js; tests.html env.js nenačítá)
 const THEME_KEY = typeof storageKey === "function" ? storageKey("sideQuestTheme") : "sideQuestTheme";
+// Motiv, který byl zvolený před Vánocemi (po sezóně se k němu appka sama vrátí)
+const THEME_BEFORE_KEY = typeof storageKey === "function" ? storageKey("sideQuestThemeBefore") : "sideQuestThemeBefore";
 const DEFAULT_THEME = "vino";
 
-// Uložený motiv (neznámý nebo žádný → Víno)
+// ----- Vánoční sezóna -----
+// "Dnešek" pro motivy: ?datum= z adresy (testování), jinak dnešní datum v Česku.
+// (Stejná pravidla jako v index.html; tady samostatně, protože se to spouští hned v <head>.)
+function themeToday() {
+  try {
+    const value = new URLSearchParams(location.search).get("datum");
+    if (value && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+      const [y, m, d] = value.split("-").map(Number);
+      const check = new Date(Date.UTC(y, m - 1, d));
+      if (check.getUTCFullYear() === y && check.getUTCMonth() === m - 1 && check.getUTCDate() === d) return value;
+    }
+  } catch (e) {}
+  try {
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Europe/Prague", year: "numeric", month: "2-digit", day: "2-digit"
+    }).format(new Date());
+  } catch (e) {
+    const d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+}
+
+// Vánoční sezóna: 1. 12. – 6. 1. (včetně Tří králů)
+function isChristmasSeason(date) {
+  const [, month, day] = date.split("-").map(Number);
+  return month === 12 || (month === 1 && day <= 6);
+}
+
+// Dá se motiv k danému dni vybrat? (sezónní jen v sezóně, ostatní vždy)
+function isThemeAvailable(code, date) {
+  const theme = THEMES[code];
+  if (!theme) return false;
+  return theme.season === "christmas" ? isChristmasSeason(date) : true;
+}
+
+// Uložený motiv (neznámý nebo žádný → Víno). Vánoční motiv po sezóně → zpátky na ten předchozí.
 function loadThemeCode() {
   try {
     const code = localStorage.getItem(THEME_KEY);
-    return THEMES[code] ? code : DEFAULT_THEME;
+    if (!THEMES[code]) return DEFAULT_THEME;
+    if (isThemeAvailable(code, themeToday())) return code;
+    const before = localStorage.getItem(THEME_BEFORE_KEY);
+    const back = THEMES[before] && !THEMES[before].season ? before : DEFAULT_THEME;
+    localStorage.setItem(THEME_KEY, back);
+    return back;
   } catch (e) {
     return DEFAULT_THEME;
   }
@@ -49,6 +99,11 @@ function loadThemeCode() {
 
 function saveThemeCode(code) {
   try {
+    // Při přepnutí na sezónní motiv si zapamatujeme ten dosavadní (běžný) motiv
+    const current = localStorage.getItem(THEME_KEY);
+    if (THEMES[code] && THEMES[code].season && THEMES[current] && !THEMES[current].season) {
+      localStorage.setItem(THEME_BEFORE_KEY, current);
+    }
     localStorage.setItem(THEME_KEY, code);
   } catch (e) {}
 }
