@@ -144,6 +144,49 @@ A small web page that gives overwhelmed young women working in corporate a rando
     - Completed ones get their own deník section „🌟 Speciální questy · N" (only shown
       when there's at least one).
     - On the share image their pill says „🌟 Speciální quest".
+- **🎄 Advent calendar (Dec 2026):** in December the top-left pill becomes
+  „🎄 Adventní kalendář" (on screens ≤ 380 px „🎄 Advent", with ✓ when today's window
+  is done). It opens the calendar instead of the Quest dne popup.
+  - **Quest dne in December:** 1.–24. 12. today's window *is* the Quest dne. **25.–31. 12.
+    the Quest dne takes a break** (owner's choice), the pill stays the calendar so missed
+    windows can be done until 31. 12., and the Quest dne is back on 1. 1.
+    `countDailyDone` ignores December days without an override.
+  - **Data:**
+    - 24 quests with `special_only = true`: easy-045–063, medium-056–060
+      (`supabase/add-advent-2026.sql`).
+    - 24 rows in `daily_quest_overrides` for 2026-12-01 … 2026-12-24.
+    - The calendar reads those overrides (`loadAdventMap(year)`), so window N = the
+      override on N. 12. No new table or column; RLS stays read-only.
+  - **The view:** a `<dialog id="advent">`, full-screen on phones like the profile.
+    - One town house: chimney with smoke, a roof with snow, 24 windows in a 4×6 grid in
+      the fixed shuffled order `ADVENT_ORDER`, and a door with 🎄.
+    - The house width follows the screen height
+      (`min(330px, 100%, (100svh − 240px) · 0.6)`), so it fits without scrolling. Tested
+      at 390×844, 375×667 and 320×568.
+    - At the top: „Splněno X/24 okének" (Advent quests done, any date).
+  - **Windows:**
+    - **Locked** (dimmed): a tap gives a shake + „Ještě chvilku… otevře se N. 12."
+    - **Today's:** twinkles.
+    - **Unlocked:** a tap swings the shutters open (rotateY), and a warm light
+      (`--advent-light #FFD98A`, the same in every theme) turns on.
+    - **Opened** windows are remembered in localStorage `sideQuestAdventOpened`
+      (`{"2026":[1,3]}`, `storageKey`-prefixed on staging).
+    - **Completed:** ✓ in the corner.
+  - **The quest card under the house:** „Okénko N · N. 12.", labels, Hotovo ✓ /
+    Splněno 🎉 / Zpět / Sdílet 📤.
+    - It works like the Quest dne (deník with the real date, streak, celebrations,
+      profile stats).
+    - Advent quests land in the deník's „🌟 Speciální questy" and stay there after
+      December.
+  - **Noc theme:** the shutters use `--pink` with `--wine` (yellow) numbers, because the
+    yellow main colour would look like the lit windows.
+  - **Reduced motion:** no swing, shake, twinkle or smoke.
+  - **Dates:** `adventToday()` = Prague date or `?datum=`; unlock rules are in
+    `advent.js`.
+  - **Statistics:** `advent-opened`, `advent-window`, `advent-done`.
+  - **Next year:** add new `daily_quest_overrides` rows for 2027-12-01 … 24. The Advent
+    Sundays move (2027: 28. 11., 5., 12. and 19. 12.), so the "adventní neděle" quests need
+    new days or texts.
 - **🔥 Weekly streak (Nov 2026):** a gentle "weeks in a row" streak.
   - **Counting** (pure functions in `streak.js`):
     - A week runs Monday–Sunday. It counts if at least 1 quest (any) was completed in
@@ -354,11 +397,18 @@ A small web page that gives overwhelmed young women working in corporate a rando
     - text on the „Dej mi side quest" button
     - text and main colour on the card
     - text in form fields
-  - It shows ✅/❌ plus „57 / 57 prošlo ✅".
+  - It also checks the **Advent rules**: the window order, unlocking on 30. 11. / 1.,
+    12.–13., 24. and 25.–31. 12. / 2. 1., and the contrast of the number on the warm
+    light.
+  - It shows ✅/❌ plus „68 / 68 prošlo ✅".
   - **After changing a theme colour, open `tests.html`.** In Šalvěj the green was
     darkened to `#44604C` because the first shade only reached 4.2 on the card.
   - **Open it after every change to the streak.** New cases go in as more `check(...)`
     lines.
+- `advent.js` – the Advent calendar rules:
+  - `ADVENT_ORDER`, `isAdventSeason`, `adventUnlockedCount`, `adventWindowUnlocked`,
+    `adventTodayWindow`, `adventDateFor`, `adventLockedText`, `ADVENT_LIGHT(_TEXT)`
+  - loaded in `<head>` of `index.html` and by `tests.html`; must stay in the same folder
 - `themes.js` – the colour themes:
   - `THEMES`, `applyTheme`, `loadThemeCode` / `saveThemeCode`, plus `contrastRatio` and
     `THEME_PAIRS` for the tests
@@ -597,6 +647,8 @@ No frameworks, no build step, nothing to install. Supabase is called with a plai
   - `profile-opened`
   - `theme-vino` / `theme-levandule` / `theme-salvej` / `theme-noc`: only when the theme
     actually changes
+  - `advent-opened` (the calendar opened), `advent-window` (a window opened for the first
+    time), `advent-done` (Hotovo in the calendar)
 - **Rule (never break):**
   - events are sent **only** via `trackEvent(name)`, which ignores any name not in
     `STATS_EVENTS`
@@ -746,7 +798,26 @@ No frameworks, no build step, nothing to install. Supabase is called with a plai
     - share top line
     - Začít znovu → hidden + milestones cleared
     - `?datum=` next week (kept + hint) and 2 weeks later (0)
+  - Advent calendar (time travel with `?datum=` on staging):
+    - **`2026-11-30`:** Quest dne pill, no calendar; Advent quests never in the
+      generator.
+    - **`2026-12-01`:**
+      - the calendar pill opens the calendar; Quest dne = window 1
+      - only window 1 is unlocked + twinkles; window 2 shakes with the message
+      - opening a window saves it; Hotovo → deník, ✓, „1/24", pill ✓
+      - Zpět works; Sdílet opens over the calendar
+    - **`2026-12-13`:** windows 1–13 unlocked, opened ones remembered.
+    - **`2026-12-24`:** all unlocked, and the house fits without scrolling on 390×844,
+      375×667 and 320×568.
+    - **`2026-12-28`:** still the calendar, no "today" window.
+    - **`2027-01-02`:** the Quest dne is back, and the deník keeps Advent quests.
+    - In a preview, Hotovo still saves the real date, so check streak behaviour with
+      that in mind.
   - Quest dne:
+    - Special days (like 29. 11. 2026) make the old "today = automatic quest" checks
+      fail, and quests added later make rounds different sizes. Check the deck rules
+      directly (pool, every pick from the pool, gap ≥ 30 days, same date → same
+      quest).
     - **Simulate 3 years:** the same date gives the same quest, no repeats within a
       round, every quest once per round, the gap before a repeat is ≥ 30 days, and
       only the right pool is used.
@@ -840,6 +911,9 @@ writing code.
   - **Suggested order:** (1) avatar + sheet with photo, name and deník; (2) stats +
     moving Začít znovu / Napiš mi; (3) themes. The Quest dne pill now sits in the top
     row too (left).
+- ~~**Advent calendar**~~ – done (Dec 2026), see above.
+- **Advent calendar 2027:** before December 2027, add overrides for 2027-12-01 … 24
+  (reuse or rewrite the 24 quests; the Advent Sundays move to 5., 12. and 19. 12.).
 - **Syncing progress across devices (later)**, so the phone and the computer know
   the same completed quests. This would need an account or a small online storage
   service. Because progress is already stored by ID, it can be moved there later.

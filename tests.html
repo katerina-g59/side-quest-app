@@ -47,6 +47,7 @@
   <!-- Stejné soubory, jaké používá appka -->
   <script src="streak.js"></script>
   <script src="themes.js"></script>
+  <script src="advent.js"></script>
   <script>
     const results = [];
 
@@ -141,6 +142,19 @@
           });
         });
       });
+      // ===== Adventní kalendář =====
+      check("Advent: 24 okének, každé číslo 1–24 právě jednou", ADVENT_ORDER.slice().sort((a, b) => a - b), Array.from({ length: 24 }, (_, i) => i + 1));
+      check("Advent: okénka nejsou popořadě (jako u opravdového kalendáře)", ADVENT_ORDER.join() === Array.from({ length: 24 }, (_, i) => i + 1).join(), false);
+      check("Advent: 30. 11. → žádný kalendář", [isAdventSeason("2026-11-30"), adventUnlockedCount("2026-11-30")], [false, 0]);
+      check("Advent: 1. 12. → odemčené jen okénko 1", [adventWindowUnlocked(1, "2026-12-01"), adventWindowUnlocked(2, "2026-12-01"), adventTodayWindow("2026-12-01")], [true, false, 1]);
+      check("Advent: 12. 12. → okénko 13 ještě zamčené", adventWindowUnlocked(13, "2026-12-12"), false);
+      check("Advent: 13. 12. → okénko 13 odemčené, 14 ne", [adventWindowUnlocked(13, "2026-12-13"), adventWindowUnlocked(14, "2026-12-13")], [true, false]);
+      check("Advent: 24. 12. → všech 24 odemčených", adventUnlockedCount("2026-12-24"), 24);
+      check("Advent: 25.–31. 12. → kalendář dál, všechno odemčené, žádné dnešní okénko", [isAdventSeason("2026-12-31"), adventUnlockedCount("2026-12-31"), adventTodayWindow("2026-12-28")], [true, 24, null]);
+      check("Advent: 2. 1. 2027 → kalendář pryč", [isAdventSeason("2027-01-02"), adventWindowUnlocked(1, "2027-01-02")], [false, false]);
+      check("Advent: datum okénka a zpráva u zamčeného", [adventDateFor(5, 2026), adventLockedText(13)], ["2026-12-05", "Ještě chvilku… otevře se 13. 12."]);
+      const lightRatio = contrastRatio(ADVENT_LIGHT_TEXT, ADVENT_LIGHT);
+      results.push({ name: "Advent: číslo na teplém světle v okénku – kontrast " + lightRatio.toFixed(1), ok: lightRatio >= 4.5, detail: lightRatio >= 4.5 ? "" : "potřeba aspoň 4,5" });
     } catch (e) {
       results.push({ name: "Test spadl s chybou", ok: false, detail: String(e) });
     }
