@@ -2669,6 +2669,7 @@
     const shareCardButton = document.getElementById("share-card");
 
     let shareQuest = null;      // { text, level, category, ... } – co se sdílí
+    let shareAdventDay = null;  // číslo okénka u questu z adventního kalendáře (vánoční obrázek), jinak null
     let shareDate = null;       // datum splnění "2026-11-16" (u starších questů null)
     let sharePhoto = null;      // fotka už oříznutá na 1080×1920 (canvas), nebo null = bez fotky
     let sharePosition = "bottom";
@@ -2745,7 +2746,8 @@
       }
       const lineHeight = Math.round(size * 1.25);
       // Štítky: úroveň (u speciálního questu "🌟 Speciální quest") a kategorie
-      const pills = [quest.special ? "🌟 Speciální quest" : levelNames[quest.level], categoryName(quest.category)].filter(Boolean);
+      const specialPill = shareAdventDay ? "🎄 Adventní kalendář" : "🌟 Speciální quest";
+      const pills = [quest.special ? specialPill : levelNames[quest.level], categoryName(quest.category)].filter(Boolean);
       const height = CARD_PAD + 40 + 32 + lines.length * lineHeight + 36
                    + (pills.length ? 60 + 40 : 0) + 34 + CARD_PAD;
       return { width, inner, size, lines, lineHeight, pills, height };
@@ -2772,14 +2774,21 @@
 
       // Nahoře: "✅ Splněno · 16. 11." a od 2 týdnů i "· 🔥 3 týdny v řadě"
       // (streak v okamžiku sdílení; když by řádek byl moc dlouhý, písmo se zmenší)
+      // Adventní quest: "🎄 Okénko 5 · Splněno 5. 12." a vpravo nahoře dvě zlaté jiskřičky
+      if (shareAdventDay) {
+        drawSparkle(ctx, x + layout.width - 64, y + 70, 28, 1);
+        drawSparkle(ctx, x + layout.width - 112, y + 112, 14, 0.85);
+      }
       ctx.fillStyle = "rgba(244, 229, 167, 0.85)";
       const streakNow = currentStreak().current;
-      const topLine = "✅ Splněno" + (shareDate ? " · " + shortDate(shareDate) : "")
+      const topLine = (shareAdventDay ? "🎄 Okénko " + shareAdventDay + " · Splněno" : "✅ Splněno")
+                    + (shareDate ? " · " + shortDate(shareDate) : "")
                     + (streakNow >= 2 ? " · 🔥 " + weeksText(streakNow) + " v řadě" : "");
+      const topWidth = layout.inner - (shareAdventDay ? 90 : 0);   // místo pro jiskřičky
       let topSize = 32;
       do {
         ctx.font = '600 ' + topSize + 'px "Montserrat", Arial, sans-serif';
-      } while (ctx.measureText(topLine).width > layout.inner && --topSize > 20);
+      } while (ctx.measureText(topLine).width > topWidth && --topSize > 20);
       ctx.fillText(topLine, left, cy);
       cy += 40 + 32;
 
@@ -2829,12 +2838,17 @@
     }
 
     // Pozadí bez fotky: vínová s jemnými ručně kreslenými hvězdičkami
-    function drawBrandBackground(ctx) {
+    // Jen vínový přechod (u vánoční verze bez hvězdiček)
+    function drawWineBackground(ctx) {
       const glow = ctx.createRadialGradient(STORY_W / 2, STORY_H * 0.38, 100, STORY_W / 2, STORY_H * 0.45, STORY_H * 0.75);
       glow.addColorStop(0, "#8C3747");
       glow.addColorStop(1, "#5E2230");
       ctx.fillStyle = glow;
       ctx.fillRect(0, 0, STORY_W, STORY_H);
+    }
+
+    function drawBrandBackground(ctx) {
+      drawWineBackground(ctx);
 
       const rand = seededRandom(20261116);
       ctx.lineJoin = "round";
@@ -2863,10 +2877,86 @@
       }
     }
 
+    // ----- Vánoční verze pro questy z adventního kalendáře -----
+    // Stejná vínová kartička, navíc světýlka nahoře a pár zlatých jiskřiček (bez sněhu,
+    // bez zlatého rámečku – přání majitelky). Pevné barvy jako zbytek obrázku.
+    const COLOR_GOLD = "#F2C94C";
+    const XMAS_BULBS = ["#E03B3B", "#F2C94C", "#2E9E5B", "#3B82D6", "#E07A3B"];
+
+    // Číslo okénka (1–24), když je quest z adventního kalendáře, jinak null.
+    // Pozná se podle speciálních dnů 1.–24. 12. (kalendář nebo načtené speciální dny z profilu).
+    function adventDayOf(quest) {
+      if (!quest || !quest.special) return null;
+      for (const [n, q] of Object.entries(adventMap)) {
+        if (q && q.id === quest.id) return Number(n);
+      }
+      for (const [date, id] of Object.entries(overridesCache || {})) {
+        const m = /^\d{4}-12-(\d{2})$/.exec(date);
+        if (id === quest.id && m && Number(m[1]) >= 1 && Number(m[1]) <= 24) return Number(m[1]);
+      }
+      return null;
+    }
+
+    // Zlatá čtyřcípá jiskřička s jemnou září
+    function drawSparkle(ctx, x, y, r, alpha) {
+      const k = r * 0.16;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = COLOR_GOLD;
+      ctx.shadowColor = "rgba(242, 201, 76, 0.9)";
+      ctx.shadowBlur = r * 0.9;
+      ctx.beginPath();
+      ctx.moveTo(x, y - r);
+      ctx.quadraticCurveTo(x + k, y - k, x + r, y);
+      ctx.quadraticCurveTo(x + k, y + k, x, y + r);
+      ctx.quadraticCurveTo(x - k, y + k, x - r, y);
+      ctx.quadraticCurveTo(x - k, y - k, x, y - r);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Řetěz barevných světýlek přes horní okraj obrázku
+    function drawChristmasLights(ctx) {
+      const segments = 8, seg = STORY_W / segments, top = 70, sag = 80;
+      ctx.save();
+      ctx.strokeStyle = "rgba(28, 14, 16, 0.8)";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(0, top);
+      for (let i = 0; i < segments; i++) {
+        ctx.quadraticCurveTo(seg * i + seg / 2, top + sag, seg * (i + 1), top);
+      }
+      ctx.stroke();
+      for (let i = 0; i < segments; i++) {
+        const bx = seg * i + seg / 2, by = top + sag / 2;   // nejnižší bod prověšení
+        ctx.fillStyle = "rgba(28, 14, 16, 0.9)";            // objímka
+        ctx.fillRect(bx - 9, by - 4, 18, 16);
+        ctx.fillStyle = XMAS_BULBS[i % XMAS_BULBS.length];
+        ctx.shadowColor = XMAS_BULBS[i % XMAS_BULBS.length];
+        ctx.shadowBlur = 36;
+        ctx.beginPath();
+        ctx.ellipse(bx, by + 34, 16, 24, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+      ctx.restore();
+    }
+
+    // Vánoční výzdoba přes pozadí: světýlka + pár jiskřiček (přes fotku jen menší a jemnější)
+    function drawChristmasDecor(ctx, onPhoto) {
+      drawChristmasLights(ctx);
+      const sparkles = onPhoto
+        ? [[150, 330, 30], [930, 360, 22]]
+        : [[170, 420, 48], [905, 600, 32], [115, 1180, 24], [960, 1330, 54], [300, 1760, 30]];
+      sparkles.forEach(([sx, sy, r]) => drawSparkle(ctx, sx, sy, r, onPhoto ? 0.9 : 1));
+    }
+
     // Nakreslí celou story (pozadí nebo fotka + kartička nahoře/dole)
     function drawStory(ctx) {
       if (sharePhoto) ctx.drawImage(sharePhoto, 0, 0);
+      else if (shareAdventDay) drawWineBackground(ctx);
       else drawBrandBackground(ctx);
+      if (shareAdventDay) drawChristmasDecor(ctx, !!sharePhoto);
 
       const layout = layoutCard(ctx, shareQuest, STORY_W - CARD_SIDE * 2);
       const y = sharePosition === "top"
@@ -2928,6 +3018,7 @@
       trackEvent("share");
       shareSession++;
       shareQuest = quest;
+      shareAdventDay = adventDayOf(quest);
       shareDate = date || null;
       sharePhoto = null;
       sharePhotoInput.value = "";

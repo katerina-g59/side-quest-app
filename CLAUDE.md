@@ -319,6 +319,15 @@ A small web page that gives overwhelmed young women working in corporate a rando
       - pills for level + category
       - „Side Quest Generátor · @after_hours_project_" in Montserrat
     - **Card position:** kept out of Instagram's top 260 px and bottom 320 px.
+    - **🎄 Christmas version (Dec 2026)** for the 24 Advent calendar quests (from the
+      calendar or the deník, also after December). `adventDayOf(quest)` finds the window
+      number from `adventMap`, or from `overridesCache` (special days 1.–24. 12.).
+      - Same wine card (no gold border, no snow: the owner found more "too much").
+      - Top line „🎄 Okénko 5 · Splněno 5. 12.", pill „🎄 Adventní kalendář", and two small
+        gold sparkles in the card's top-right corner (also on the card-only PNG).
+      - Background: a string of 8 coloured lights across the top + 5 gold sparkles on the
+        plain wine gradient (no cream stars). Over a photo: the lights + 2 smaller sparkles.
+      - Other special quests keep „🌟 Speciální quest" and the normal look.
     - **Fonts:** waits for `document.fonts.load` (with the quest text, so Czech letters
       load too), max 3 s, then draws with fallback fonts.
   - **Both images are prepared in advance** after every change (`storyBlob` JPEG,
@@ -745,7 +754,7 @@ No frameworks, no build step, nothing to install. Supabase is called with a plai
     Noc, where the roles swap: dark background, light text, yellow main colour).
   - The only fixed colours are on the share image canvas (always wine), the Advent warm
     light / snow, and the Vánoce decorations (bulbs `#E03B3B #F2C94C #2E9E5B #3B82D6
-    #E07A3B`, flakes `#9DB8C9`).
+    #E07A3B`, flakes `#9DB8C9`; the same bulbs + gold `#F2C94C` on the Christmas share image).
 - Fonts (Google Fonts): Playfair Display for headings and quest text, Montserrat for
   everything else.
 - Must also look good on a phone.
