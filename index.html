@@ -1749,7 +1749,7 @@
       <!-- Barevné motivy (doplní skript podle THEMES v themes.js); platí hned po klepnutí -->
       <div class="theme-options" id="theme-options"></div>
 
-      <!-- Jazyk: CZ / EN (zatím jen na stagingu, viz I18N_ON v i18n.js). Přepnutí znovu načte stránku. -->
+      <!-- Jazyk: CZ / EN (vypínač I18N_ON v i18n.js). Přepnutí znovu načte stránku. -->
       <div id="lang-section" hidden>
         <h3 data-i18n="profile.language">Jazyk</h3>
         <div class="filter-options" id="lang-options">
@@ -4161,7 +4161,7 @@
 
     renderProfileName();
 
-    // ----- Jazyk: CZ / EN (zatím jen na stagingu, I18N_ON v i18n.js) -----
+    // ----- Jazyk: CZ / EN (vypínač I18N_ON v i18n.js) -----
     // Volba se uloží a stránka se znovu načte (a znovu otevře profil). Postup, deník, streak,
     // okénka ani profil se tím nemění – ukládají se podle ID, ne podle textu.
     const REOPEN_PROFILE_KEY = "sideQuestReopenProfile";

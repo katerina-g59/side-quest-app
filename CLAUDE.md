@@ -764,10 +764,9 @@ No frameworks, no build step, nothing to install. Supabase is called with a plai
    - The feedback email, `deviceInfo()` and `tests.html` stay Czech.
 
 ## Languages (Czech + English, Dec 2026)
-- **Status: steps 1 + 2 done, on staging only.** `I18N_ON = APP_ENV === "staging"` in
-  `i18n.js`: on production the app is always Czech and the CZ / EN switch is hidden.
-  Launching it = changing that line to `true` (after the owner has tested on staging and
-  `fill-quest-english.sql` has been run in production).
+- **Status: live for everyone (launched 2 Dec 2026).** `I18N_ON = true` in `i18n.js`.
+  It's an emergency off switch: `false` makes the app Czech-only again and hides the
+  CZ / EN switch (nothing else changes, progress is kept).
 - **The dictionary:** `TEXTS = { cs: {...}, en: {...} }` in `i18n.js`, with dotted keys by
   area (`main.*`, `level.*`, `cat.*`, `budget.*`, `filters.*`, `journal.*`, `daily.*`,
   `advent.*`, `streak.*`, `profile.*`, `theme.*`, `share.*`, `feedback.*`, …).
@@ -794,12 +793,13 @@ No frameworks, no build step, nothing to install. Supabase is called with a plai
   walnut-shell boat) are kept with a short explanation. `loadQuests()` picks `text_en` in
   English, so the card, Quest of the day, Advent, deník and share image all follow.
   Missing `text_en` → Czech text. Progress is by ID, so switching never touches it.
-- **Next:** the owner tests on staging, runs `fill-quest-english.sql` in production, then
-  flip `I18N_ON` to `true`.
+- Both databases (staging + production) have `text_en` for all 177 quests (checked 2 Dec
+  2026). Every new quest needs `text_en` too.
 - **Testing:** `tests.html` (keys in both languages); in the app with headless Edge:
   `staging:sideQuestLang = "en"`, every `[data-i18n]` element equals `TEXTS.en[key]`,
-  the switch back to CZ keeps progress, `?env=production` stays Czech with no switch.
-  `--accept-lang=en-US` / `sk-SK` checks the automatic choice.
+  the switch back to CZ keeps progress, and quest texts follow the language (a quest
+  without `text_en` shows Czech). `--accept-lang=en-US` / `sk-SK` / `de-DE` checks the
+  automatic choice, also with `?env=production`.
 
 ## Look
 - Colors (the Víno defaults in `:root` in `index.html`): wine `#772C3A`, cream `#F4E5A7`,
@@ -1002,8 +1002,8 @@ writing code.
     moving Začít znovu / Napiš mi; (3) themes. The Quest dne pill now sits in the top
     row too (left).
 - ~~**Advent calendar**~~ – done (Dec 2026), see above.
-- **English version:** app texts (step 1) and quest texts (step 2) done Dec 2026, on
-  staging only. Next: launch on production (`I18N_ON`).
+- ~~**English version**~~ – done and live (Dec 2026): app texts + quest texts, CZ / EN
+  switch in the profile. Watch `lang-cs` / `lang-en` in GoatCounter.
 - **Advent calendar 2027:** before December 2027, add overrides for 2027-12-01 … 24
   (reuse or rewrite the 24 quests; the Advent Sundays move to 5., 12. and 19. 12.).
 - **Syncing progress across devices (later)**, so the phone and the computer know

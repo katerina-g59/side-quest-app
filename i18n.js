@@ -14,10 +14,10 @@
 // - Jinak podle jazyka telefonu/prohlížeče: čeština nebo slovenština → česky, cokoli jiného → anglicky.
 // - Přepnutí jazyka znovu načte stránku (postup, deník, streak ani profil se nemění).
 //
-// ZATÍM JEN NA STAGINGU (I18N_ON): dokud nejsou přeložené questy v databázi, je produkce
-// vždy česky a přepínač je schovaný. Spuštění pro všechny = změnit I18N_ON na true.
+// I18N_ON: angličtina je zapnutá pro všechny (od prosince 2026). Kdyby bylo potřeba ji
+// rychle vypnout, stačí dát false: appka bude zase jen česky a přepínač zmizí.
 
-const I18N_ON = typeof APP_ENV !== "undefined" && APP_ENV === "staging";
+const I18N_ON = true;
 const LANGS = ["cs", "en"];
 const LANG_KEY = typeof storageKey === "function" ? storageKey("sideQuestLang") : "sideQuestLang";
 
