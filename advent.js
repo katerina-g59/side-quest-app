@@ -57,7 +57,9 @@ function adventDateFor(n, year) {
   return year + "-12-" + String(n).padStart(2, "0");
 }
 
-// Zpráva u zamčeného okénka
+// Zpráva u zamčeného okénka (text je ve slovníku i18n.js; bez něj česky)
 function adventLockedText(n) {
+  const date = "2000-12-" + String(n).padStart(2, "0");   // rok nehraje roli, jen den a měsíc
+  if (typeof t === "function") return t("advent.locked", { date: formatDayMonth(date) });
   return "Ještě chvilku… otevře se " + n + ". 12.";
 }

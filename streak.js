@@ -62,8 +62,10 @@ function computeStreak(entries, today) {
   return { current, longest, thisWeekDone, missingThisWeek: !thisWeekDone && current > 0 };
 }
 
-// Česky: 1 týden, 2–4 týdny, 5 a víc týdnů (i 0 týdnů)
-function weeksText(n) {
+// Česky: 1 týden, 2–4 týdny, 5 a víc týdnů (i 0 týdnů).
+// Anglicky (lang = "en"): 1 week, jinak weeks (i 0 weeks).
+function weeksText(n, lang) {
+  if (lang === "en") return n + (n === 1 ? " week" : " weeks");
   const word = n === 1 ? "týden" : n >= 2 && n <= 4 ? "týdny" : "týdnů";
   return n + " " + word;
 }

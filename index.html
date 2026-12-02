@@ -9,6 +9,8 @@
 
   <!-- Prostředí: produkce, nebo staging (testovací databáze) – musí se načíst jako první -->
   <script src="env.js"></script>
+  <!-- Jazyk (čeština / angličtina) a slovník všech textů – soubor musí být ve stejné složce -->
+  <script src="i18n.js"></script>
   <!-- Barevný motiv: načte se hned, aby barvy při otevření neproblikly (soubor musí být ve stejné složce) -->
   <script src="themes.js"></script>
   <script>applyTheme(loadThemeCode());</script>
@@ -1640,36 +1642,36 @@
       <button class="daily-open" id="daily-open">🌟 Quest dne</button>
       <span class="topbar-spacer"></span>
       <button class="streak-badge" id="streak-badge" hidden></button>
-      <button class="avatar-open" id="profile-open" aria-label="Můj profil" title="Můj profil">
+      <button class="avatar-open" id="profile-open" data-i18n-aria="main.profile" aria-label="Můj profil" title="Můj profil">
         <img class="avatar-photo" id="avatar-photo" alt="" hidden>
         <span id="avatar-letter" aria-hidden="true">★</span>
       </button>
     </div>
 
-    <h1>Side Quest Generátor</h1>
-    <p class="subtitle">Malé výzvy pro velký den. Vyber si úroveň a nech se překvapit.</p>
+    <h1 data-i18n="app.title">Side Quest Generátor</h1>
+    <p class="subtitle" data-i18n="app.subtitle">Malé výzvy pro velký den. Vyber si úroveň a nech se překvapit.</p>
 
     <!-- Krátká oslava streaku (2, 4, 8, 12 týdnů) – na pár sekund -->
     <div class="streak-toast-row">
       <p class="streak-toast" id="streak-toast" role="status" hidden></p>
     </div>
 
-    <div class="label">Vyber úroveň</div>
+    <div class="label" data-i18n="main.chooseLevel">Vyber úroveň</div>
     <div class="levels">
       <div class="level-item">
-        <button class="level active" data-level="easy">Lehká</button>
+        <button class="level active" data-level="easy" data-i18n="level.easy">Lehká</button>
         <span class="progress" data-progress="easy"></span>
       </div>
       <div class="level-item">
-        <button class="level" data-level="medium">Střední</button>
+        <button class="level" data-level="medium" data-i18n="level.medium">Střední</button>
         <span class="progress" data-progress="medium"></span>
       </div>
       <div class="level-item">
-        <button class="level" data-level="hard">Těžká</button>
+        <button class="level" data-level="hard" data-i18n="level.hard">Těžká</button>
         <span class="progress" data-progress="hard"></span>
       </div>
       <!-- Ikona filtrů: otevře okno "Filtry" -->
-      <button class="filters-open" id="filters-open" aria-label="Filtry" title="Filtry">
+      <button class="filters-open" id="filters-open" data-i18n-aria="main.filters" aria-label="Filtry" title="Filtry">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
           <line x1="3" y1="6" x2="21" y2="6" /><circle cx="15" cy="6" r="2.2" />
           <line x1="3" y1="12" x2="21" y2="12" /><circle cx="9" cy="12" r="2.2" />
@@ -1681,7 +1683,7 @@
     <!-- Štítky zapnutých filtrů (doplní je skript; bez filtrů je řádek skrytý) -->
     <div class="filter-bar" id="filter-bar" hidden></div>
 
-    <button class="generate" id="generate">Dej mi side quest ✨</button>
+    <button class="generate" id="generate" data-i18n="main.generate">Dej mi side quest ✨</button>
 
     <div class="card" id="card">
       <div class="card-level" id="card-level"></div>
@@ -1689,14 +1691,14 @@
         <span class="card-tag" id="card-category"></span>
         <span class="card-tag" id="card-budget"></span>
       </div>
-      <p class="quest placeholder" id="quest">Tvůj side quest se objeví tady.</p>
+      <p class="quest placeholder" id="quest" data-i18n="main.placeholder">Tvůj side quest se objeví tady.</p>
       <!-- "Quest od @…": jen u questů s autorkou (odkaz i text doplní skript bezpečně) -->
       <a class="card-author" id="card-author" target="_blank" rel="noopener noreferrer" hidden></a>
       <div class="card-actions">
-        <button class="done" id="done" hidden>Hotovo ✓</button>
+        <button class="done" id="done" data-i18n="main.done" hidden>Hotovo ✓</button>
         <!-- "Sdílet 📤" je vidět vždy zároveň se "Zpět" (sdílí právě splněný quest) -->
-        <button class="share-open" id="share-card" hidden>Sdílet 📤</button>
-        <button class="undo" id="undo" hidden>Zpět</button>
+        <button class="share-open" id="share-card" data-i18n="main.share" hidden>Sdílet 📤</button>
+        <button class="undo" id="undo" data-i18n="main.undo" hidden>Zpět</button>
       </div>
     </div>
 
@@ -1707,8 +1709,8 @@
   <dialog class="journal profile" id="profile" aria-labelledby="profile-title">
     <div class="journal-inner">
       <div class="journal-header">
-        <h2 id="profile-title" tabindex="-1" autofocus>Můj profil</h2>
-        <button class="icon-close" id="profile-close" aria-label="Zavřít">✕</button>
+        <h2 id="profile-title" data-i18n="profile.title" tabindex="-1" autofocus>Můj profil</h2>
+        <button class="icon-close" id="profile-close" data-i18n-aria="common.close" aria-label="Zavřít">✕</button>
       </div>
 
       <div class="profile-hello">
@@ -1719,48 +1721,57 @@
         </button>
         <div class="profile-photo-row">
           <button type="button" class="share-link" id="profile-photo-pick">Přidat fotku 📷</button>
-          <button type="button" class="share-link" id="profile-photo-remove" hidden>Odebrat fotku</button>
+          <button type="button" class="share-link" id="profile-photo-remove" data-i18n="profile.removePhoto" hidden>Odebrat fotku</button>
         </div>
         <p class="profile-photo-note" id="profile-photo-note" role="status" hidden></p>
         <input type="file" id="profile-photo-input" accept="image/*" hidden>
         <p class="profile-greeting" id="profile-greeting">Ahoj ✨</p>
-        <label class="feedback-label" for="profile-name">Jak tě mám oslovovat?</label>
+        <label class="feedback-label" for="profile-name" data-i18n="profile.nameLabel">Jak tě mám oslovovat?</label>
         <input class="feedback-field profile-name" id="profile-name" type="text" maxlength="30"
-               placeholder="např. Káťo" autocomplete="off" spellcheck="false">
+               placeholder="např. Káťo" data-i18n-placeholder="profile.namePlaceholder" autocomplete="off" spellcheck="false">
       </div>
 
-      <h3>Streak</h3>
+      <h3 data-i18n="profile.streak">Streak</h3>
       <div class="profile-streak">
         <p class="profile-streak-now" id="streak-text"></p>
-        <p class="streak-hint" id="streak-hint" hidden>Tento týden ti ještě chybí quest 🔥</p>
+        <p class="streak-hint" id="streak-hint" data-i18n="streak.hint" hidden>Tento týden ti ještě chybí quest 🔥</p>
         <p class="profile-streak-longest" id="profile-longest" hidden></p>
       </div>
 
-      <h3>Statistiky</h3>
+      <h3 data-i18n="profile.stats">Statistiky</h3>
       <div class="profile-stats">
-        <div class="profile-stat"><span class="profile-stat-num" id="stat-total">0</span><span>splněno celkem</span></div>
-        <div class="profile-stat"><span class="profile-stat-num" id="stat-daily">0</span><span>questů dne</span></div>
+        <div class="profile-stat"><span class="profile-stat-num" id="stat-total">0</span><span data-i18n="profile.total">splněno celkem</span></div>
+        <div class="profile-stat"><span class="profile-stat-num" id="stat-daily">0</span><span data-i18n="profile.daily">questů dne</span></div>
       </div>
       <p class="profile-levels" id="stat-levels"></p>
 
-      <h3>Barvy</h3>
+      <h3 data-i18n="profile.colors">Barvy</h3>
       <!-- Barevné motivy (doplní skript podle THEMES v themes.js); platí hned po klepnutí -->
       <div class="theme-options" id="theme-options"></div>
 
+      <!-- Jazyk: CZ / EN (zatím jen na stagingu, viz I18N_ON v i18n.js). Přepnutí znovu načte stránku. -->
+      <div id="lang-section" hidden>
+        <h3 data-i18n="profile.language">Jazyk</h3>
+        <div class="filter-options" id="lang-options">
+          <button type="button" class="category" data-lang="cs" aria-pressed="false">CZ</button>
+          <button type="button" class="category" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+
       <div class="filters-actions">
-        <button class="filters-confirm" id="journal-open">Můj deník 📖</button>
+        <button class="filters-confirm" id="journal-open" data-i18n="profile.journal">Můj deník 📖</button>
       </div>
 
       <div class="profile-footer">
         <p class="profile-links">
-          <button class="footer-link" id="feedback-open">Napiš mi 💌</button> ·
+          <button class="footer-link" id="feedback-open" data-i18n="profile.writeMe">Napiš mi 💌</button> ·
           <a href="https://www.instagram.com/after_hours_project_/" target="_blank" rel="noopener">@after_hours_project_</a>
         </p>
-        <p class="profile-credit">Vytvořeno v rámci 30hodinové challenge</p>
+        <p class="profile-credit" data-i18n="profile.credit">Vytvořeno v rámci 30hodinové challenge</p>
         <!-- Skrytý přepínač pro majitelku: 5× klepnout = tohle zařízení se nepočítá do statistik -->
-        <p class="profile-credit" id="stats-note">Návštěvy počítám anonymně, bez cookies 🍪✖️</p>
+        <p class="profile-credit" id="stats-note" data-i18n="profile.statsNote">Návštěvy počítám anonymně, bez cookies 🍪✖️</p>
         <p class="profile-stats-excluded" id="stats-excluded" role="status" hidden></p>
-        <button class="reset" id="reset">Začít znovu</button>
+        <button class="reset" id="reset" data-i18n="profile.reset">Začít znovu</button>
       </div>
     </div>
   </dialog>
@@ -1769,11 +1780,11 @@
   <dialog class="journal" id="journal" aria-labelledby="journal-title">
     <div class="journal-inner">
       <div class="journal-header">
-        <h2 id="journal-title" tabindex="-1" autofocus>Můj deník 📖</h2>
-        <button class="journal-close" id="journal-close">Zavřít ✕</button>
+        <h2 id="journal-title" data-i18n="journal.title" tabindex="-1" autofocus>Můj deník 📖</h2>
+        <button class="journal-close" id="journal-close" data-i18n="journal.close">Zavřít ✕</button>
       </div>
       <p class="journal-streak" id="journal-streak" hidden></p>
-      <p class="journal-empty journal-empty-all" id="journal-empty" hidden>Tvůj deník je zatím prázdný. První side quest čeká! ✨</p>
+      <p class="journal-empty journal-empty-all" id="journal-empty" data-i18n="journal.empty" hidden>Tvůj deník je zatím prázdný. První side quest čeká! ✨</p>
       <div id="journal-list"></div>
     </div>
   </dialog>
@@ -1782,16 +1793,16 @@
   <dialog class="journal filters" id="filters" aria-labelledby="filters-title">
     <div class="journal-inner">
       <div class="journal-header">
-        <h2 id="filters-title" tabindex="-1" autofocus>Filtry</h2>
-        <button class="icon-close" id="filters-close" aria-label="Zavřít">✕</button>
+        <h2 id="filters-title" data-i18n="filters.title" tabindex="-1" autofocus>Filtry</h2>
+        <button class="icon-close" id="filters-close" data-i18n-aria="common.close" aria-label="Zavřít">✕</button>
       </div>
-      <h3>Kategorie</h3>
+      <h3 data-i18n="filters.category">Kategorie</h3>
       <div class="filter-options" id="category-options"></div>
-      <h3>Budget</h3>
+      <h3 data-i18n="filters.budget">Budget</h3>
       <div class="filter-options" id="budget-options"></div>
       <div class="filters-actions">
-        <button class="filters-confirm" id="filters-confirm">Potvrdit filtry</button>
-        <button class="filters-reset" id="filters-reset" disabled>Zrušit filtry</button>
+        <button class="filters-confirm" id="filters-confirm" data-i18n="filters.confirm">Potvrdit filtry</button>
+        <button class="filters-reset" id="filters-reset" data-i18n="filters.reset" disabled>Zrušit filtry</button>
       </div>
     </div>
   </dialog>
@@ -1800,10 +1811,10 @@
   <dialog class="journal filters" id="daily" aria-labelledby="daily-title">
     <div class="journal-inner">
       <div class="journal-header">
-        <h2 id="daily-title" tabindex="-1" autofocus>🌟 Quest dne</h2>
-        <button class="icon-close" id="daily-close" aria-label="Zavřít">✕</button>
+        <h2 id="daily-title" data-i18n="daily.title" tabindex="-1" autofocus>🌟 Quest dne</h2>
+        <button class="icon-close" id="daily-close" data-i18n-aria="common.close" aria-label="Zavřít">✕</button>
       </div>
-      <p class="daily-intro">Jeden společný quest pro všechny na dnešek.</p>
+      <p class="daily-intro" data-i18n="daily.intro">Jeden společný quest pro všechny na dnešek.</p>
       <div class="daily-preview" id="daily-preview" hidden></div>
       <div class="daily-card">
         <div class="card-tags" id="daily-tags">
@@ -1814,9 +1825,9 @@
         <p class="quest" id="daily-text"></p>
         <div class="daily-actions" id="daily-actions">
           <button class="done" id="daily-done">Hotovo ✓</button>
-          <span class="daily-already" id="daily-already" hidden>Tenhle už máš splněný ✓</span>
-          <button class="share-open" id="daily-share" hidden>Sdílet 📤</button>
-          <button class="undo" id="daily-undo" hidden>Zpět</button>
+          <span class="daily-already" id="daily-already" data-i18n="daily.already" hidden>Tenhle už máš splněný ✓</span>
+          <button class="share-open" id="daily-share" data-i18n="main.share" hidden>Sdílet 📤</button>
+          <button class="undo" id="daily-undo" data-i18n="main.undo" hidden>Zpět</button>
         </div>
       </div>
     </div>
@@ -1826,14 +1837,14 @@
   <dialog class="journal advent" id="advent" aria-labelledby="advent-title">
     <div class="journal-inner">
       <div class="journal-header">
-        <h2 id="advent-title" tabindex="-1" autofocus>🎄 Adventní kalendář</h2>
-        <button class="icon-close" id="advent-close" aria-label="Zavřít">✕</button>
+        <h2 id="advent-title" data-i18n="advent.title" tabindex="-1" autofocus>🎄 Adventní kalendář</h2>
+        <button class="icon-close" id="advent-close" data-i18n-aria="common.close" aria-label="Zavřít">✕</button>
       </div>
       <p class="advent-progress" id="advent-progress">Splněno 0/24 okének</p>
       <div class="daily-preview" id="advent-preview" hidden></div>
 
       <!-- Domeček: komín s kouřem, střecha se sněhem, 24 okének, dveře -->
-      <div class="advent-house" aria-label="Domeček s 24 okénky">
+      <div class="advent-house" data-i18n-aria="advent.houseAria" aria-label="Domeček s 24 okénky">
         <div class="advent-chimney" aria-hidden="true">
           <span class="advent-smoke"></span><span class="advent-smoke"></span><span class="advent-smoke"></span>
         </div>
@@ -1857,9 +1868,9 @@
         <p class="quest" id="advent-text"></p>
         <div class="daily-actions">
           <button class="done" id="advent-done">Hotovo ✓</button>
-          <span class="daily-already" id="advent-already" hidden>Tenhle už máš splněný ✓</span>
-          <button class="share-open" id="advent-share" hidden>Sdílet 📤</button>
-          <button class="undo" id="advent-undo" hidden>Zpět</button>
+          <span class="daily-already" id="advent-already" data-i18n="daily.already" hidden>Tenhle už máš splněný ✓</span>
+          <button class="share-open" id="advent-share" data-i18n="main.share" hidden>Sdílet 📤</button>
+          <button class="undo" id="advent-undo" data-i18n="main.undo" hidden>Zpět</button>
         </div>
       </div>
     </div>
@@ -1869,33 +1880,33 @@
   <dialog class="journal filters share" id="share" aria-labelledby="share-title">
     <div class="journal-inner">
       <div class="journal-header">
-        <h2 id="share-title" tabindex="-1" autofocus>Sdílet 📤</h2>
-        <button class="icon-close" id="share-close" aria-label="Zavřít">✕</button>
+        <h2 id="share-title" data-i18n="share.title" tabindex="-1" autofocus>Sdílet 📤</h2>
+        <button class="icon-close" id="share-close" data-i18n-aria="common.close" aria-label="Zavřít">✕</button>
       </div>
 
       <canvas class="share-preview" id="share-preview" width="1080" height="1920"
-              role="img" aria-label="Náhled obrázku do story"></canvas>
+              role="img" data-i18n-aria="share.previewAria" aria-label="Náhled obrázku do story"></canvas>
 
       <div class="share-photo-row">
         <button type="button" class="share-photo-button" id="share-photo-pick">Přidej fotku ze svého questu 📷</button>
-        <button type="button" class="share-link" id="share-photo-remove" hidden>Bez fotky</button>
+        <button type="button" class="share-link" id="share-photo-remove" data-i18n="share.noPhoto" hidden>Bez fotky</button>
       </div>
       <!-- Výběr fotky: telefon sám nabídne galerii i fotoaparát -->
       <input type="file" id="share-photo-input" accept="image/*" hidden>
 
-      <h3>Kartička</h3>
+      <h3 data-i18n="share.card">Kartička</h3>
       <div class="filter-options" id="share-position">
-        <button type="button" class="category" data-pos="top" aria-pressed="false">Nahoře</button>
-        <button type="button" class="category active" data-pos="bottom" aria-pressed="true">Dole</button>
+        <button type="button" class="category" data-pos="top" data-i18n="share.top" aria-pressed="false">Nahoře</button>
+        <button type="button" class="category active" data-pos="bottom" data-i18n="share.bottom" aria-pressed="true">Dole</button>
       </div>
 
       <p class="share-status" id="share-status" role="status" hidden></p>
 
       <div class="filters-actions">
         <button type="button" class="filters-confirm" id="share-send" disabled>Sdílet</button>
-        <button type="button" class="filters-reset" id="share-card-only" disabled>Stáhnout jen kartičku</button>
+        <button type="button" class="filters-reset" id="share-card-only" data-i18n="share.cardOnly" disabled>Stáhnout jen kartičku</button>
       </div>
-      <p class="share-privacy">Tvoje fotka nikam neodchází 🔒</p>
+      <p class="share-privacy" data-i18n="share.privacy">Tvoje fotka nikam neodchází 🔒</p>
     </div>
   </dialog>
 
@@ -1903,35 +1914,35 @@
   <dialog class="journal filters feedback" id="feedback" aria-labelledby="feedback-title">
     <div class="journal-inner">
       <div class="journal-header">
-        <h2 id="feedback-title" tabindex="-1" autofocus>Napiš mi 💌</h2>
-        <button class="icon-close" id="feedback-close" aria-label="Zavřít">✕</button>
+        <h2 id="feedback-title" data-i18n="feedback.title" tabindex="-1" autofocus>Napiš mi 💌</h2>
+        <button class="icon-close" id="feedback-close" data-i18n-aria="common.close" aria-label="Zavřít">✕</button>
       </div>
 
       <form id="feedback-form" novalidate>
-        <h3>Co mi chceš napsat?</h3>
+        <h3 data-i18n="feedback.what">Co mi chceš napsat?</h3>
         <div class="filter-options" id="feedback-types">
-          <button type="button" class="category" data-type="chyba" aria-pressed="false">Chyba 🐛</button>
-          <button type="button" class="category" data-type="zpetna_vazba" aria-pressed="false">Zpětná vazba 📩</button>
-          <button type="button" class="category" data-type="quest" aria-pressed="false">Navrhnout quest ✨</button>
+          <button type="button" class="category" data-type="chyba" data-i18n="feedback.bug" aria-pressed="false">Chyba 🐛</button>
+          <button type="button" class="category" data-type="zpetna_vazba" data-i18n="feedback.feedback" aria-pressed="false">Zpětná vazba 📩</button>
+          <button type="button" class="category" data-type="quest" data-i18n="feedback.quest" aria-pressed="false">Navrhnout quest ✨</button>
         </div>
-        <p class="feedback-note" id="feedback-device-note" hidden>
+        <p class="feedback-note" id="feedback-device-note" data-i18n="feedback.deviceNote" hidden>
           K nahlášení chyby budou automaticky přiloženy informace o prohlížeči a zařízení
           (typ prohlížeče, velikost obrazovky, jazyk). Žádné osobní údaje. 🔒
         </p>
 
-        <label class="feedback-label" for="feedback-message">Tvoje zpráva</label>
+        <label class="feedback-label" for="feedback-message" data-i18n="feedback.message">Tvoje zpráva</label>
         <textarea class="feedback-field" id="feedback-message" maxlength="500" required
                   aria-describedby="feedback-counter"></textarea>
         <div class="feedback-counter" id="feedback-counter">0/500</div>
 
-        <label class="feedback-label" for="feedback-instagram">Tvůj Instagram (nepovinné)</label>
+        <label class="feedback-label" for="feedback-instagram" data-i18n="feedback.instagram">Tvůj Instagram (nepovinné)</label>
         <input class="feedback-field" id="feedback-instagram" type="text" maxlength="50"
-               placeholder="@tvuj_instagram" autocomplete="off" autocapitalize="off" spellcheck="false">
+               placeholder="@tvuj_instagram" data-i18n-placeholder="feedback.igPlaceholder" autocomplete="off" autocapitalize="off" spellcheck="false">
 
         <!-- Jen u "Navrhnout quest ✨" s vyplněným Instagramem; na začátku nezaškrtnuté -->
         <label class="feedback-consent" id="feedback-consent" hidden>
           <input type="checkbox" id="feedback-consent-check">
-          <span>Když tvůj quest přidám, můžu u něj uvést tvůj Instagram.</span>
+          <span data-i18n="feedback.consent">Když tvůj quest přidám, můžu u něj uvést tvůj Instagram.</span>
         </label>
 
         <p class="feedback-status" id="feedback-status" role="status" hidden></p>
@@ -1943,7 +1954,7 @@
 
       <div class="feedback-thanks" id="feedback-thanks" hidden>
         <p id="feedback-thanks-text"></p>
-        <button type="button" class="filters-confirm" id="feedback-done">Zavřít</button>
+        <button type="button" class="filters-confirm" id="feedback-done" data-i18n="common.close">Zavřít</button>
       </div>
     </div>
   </dialog>
@@ -1955,6 +1966,19 @@
     // ===== Supabase: odtud se načítají questy =====
     // Adresa a veřejný klíč (SUPABASE_URL, SUPABASE_KEY) jsou v env.js – podle toho,
     // jestli běží produkce, nebo staging. Tajný (secret) klíč do kódu NIKDY nepatří.
+
+    // Texty přímo v HTML (atributy data-i18n…) podle zvoleného jazyka – viz i18n.js
+    function applyStaticTexts() {
+      document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+      document.querySelectorAll("[data-i18n-aria]").forEach(el => {
+        const text = t(el.dataset.i18nAria);
+        el.setAttribute("aria-label", text);
+        if (el.hasAttribute("title")) el.title = text;
+      });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach(el => { el.placeholder = t(el.dataset.i18nPlaceholder); });
+      document.title = t("app.title");
+    }
+    applyStaticTexts();
 
     // Na stagingu: štítek „🧪 TEST" nahoře a v názvu záložky, ať se to nikdy nesplete
     if (APP_ENV === "staging") {
@@ -1971,6 +1995,7 @@
     const STATS_EVENTS = [
       "quest-generated", "quest-done", "daily-done", "share", "feedback-sent", "profile-opened",
       "advent-opened", "advent-window", "advent-done",
+      "lang-cs", "lang-en",                                 // přepnutí jazyka v profilu
       ...Object.keys(THEMES).map(code => "theme-" + code)   // theme-vino, theme-noc, …
     ];
     const STATS_ON = APP_ENV === "production"
@@ -2012,21 +2037,21 @@
     }
 
     // Kategorie: krátký kód (stejný jako sloupec "category" v databázi) → název na tlačítku a štítku.
-    // Nová kategorie = nový řádek tady, tlačítko filtru se přidá samo.
+    // Nová kategorie = nový řádek tady + její název v obou jazycích v i18n.js ("cat.kód"); tlačítko filtru se přidá samo.
     const CATEGORIES = {
-      odvaha: "Odvaha 💪",
-      dobrodruzstvi: "Dobrodružství 🗺️",
-      komunita: "Komunita 💬",
-      metime: "Me time 💄",
-      kreativita: "Kreativita 🎨",
-      vzdelavani: "Vzdělávání 🎓"
+      odvaha: t("cat.odvaha"),
+      dobrodruzstvi: t("cat.dobrodruzstvi"),
+      komunita: t("cat.komunita"),
+      metime: t("cat.metime"),
+      kreativita: t("cat.kreativita"),
+      vzdelavani: t("cat.vzdelavani")
     };
 
     // Budget: kód (stejný jako sloupec "budget" v databázi) → název na tlačítku a štítku.
     const BUDGETS = {
-      zdarma: "Zdarma 🆓",
-      do500: "Do 500 Kč 💸",
-      vicnez500: "Víc než 500 Kč 💰"
+      zdarma: t("budget.zdarma"),
+      do500: t("budget.do500"),
+      vicnez500: t("budget.vicnez500")
     };
 
     // Questy po úrovních: { easy: [{ id, level, category, budget, text, author, addedOn, special }, ...], medium: [...], hard: [...] }
@@ -2037,16 +2062,16 @@
     let SPECIAL_QUESTS = [];   // speciální questy (special_only) – jen pro Quest dne ve speciální den
     let questsStatus = "loading";   // "loading" = načítá se, "ready" = hotovo, "error" = nepovedlo se
 
-    const loadingText = "Načítám questy… ✨";
-    const loadErrorText = "Questy se teď nepodařilo načíst 😕 Zkontroluj připojení k internetu a klikni na „Dej mi side quest ✨“ – zkusím to znovu.";
+    const loadingText = t("main.loading");
+    const loadErrorText = t("main.loadError");
 
-    const levelNames = { easy: "Lehká", medium: "Střední", hard: "Těžká" };
+    const levelNames = { easy: t("level.easy"), medium: t("level.medium"), hard: t("level.hard") };
 
     // Zpráva, když je celá úroveň splněná
     const levelDoneMessages = {
-      easy: "🎉 Všechny lehké questy splněny! Rozjezd máš za sebou, zkus střední úroveň.",
-      medium: "🌟 Střední úroveň pokořena! Jsi odvážnější, než si myslíš.",
-      hard: "👑 Všechny těžké questy hotové! Oficiálně jsi the main character svého života."
+      easy: t("levelDone.easy"),
+      medium: t("levelDone.medium"),
+      hard: t("levelDone.hard")
     };
 
     // Pod tímto názvem si prohlížeč (localStorage) pamatuje splněné questy.
@@ -2111,8 +2136,7 @@
 
     // "2026-11-06" → "6. 11. 2026"
     function formatDate(date) {
-      const [year, month, day] = date.split("-");
-      return Number(day) + ". " + Number(month) + ". " + year;
+      return formatFullDate(date);   // "6. 11. 2026" / "Nov 6, 2026" (i18n.js)
     }
 
     // Questy z dané úrovně, které ještě nejsou splněné
@@ -2127,7 +2151,7 @@
       document.querySelectorAll(".progress").forEach(el => {
         const list = QUESTS[el.dataset.progress];
         const count = list.length - remainingQuests(el.dataset.progress).length;
-        el.textContent = "Splněno " + count + "/" + list.length;
+        el.textContent = t("main.progress", { done: count, total: list.length });
       });
       renderDaily();  // karta Questu dne ukazuje, jestli je splněný
       if (profileDialog.open) renderProfileStats();  // otevřený profil (např. po "Začít znovu")
@@ -2162,7 +2186,7 @@
         return;
       }
       cardAuthor.href = "https://www.instagram.com/" + encodeURIComponent(handle) + "/";
-      cardAuthor.textContent = "Quest od @" + handle + " 💌";
+      cardAuthor.textContent = t("main.author", { handle });
     }
 
     function showOnCard(levelText, text, category, budget, author) {
@@ -2187,7 +2211,7 @@
       currentQuest = null;
       doneButton.hidden = true;
       undoButton.hidden = !lastDone;
-      showOnCard(levelNames[level] + " úroveň", levelDoneMessages[level]);
+      showOnCard(t("level.label", { level: levelNames[level] }), levelDoneMessages[level]);
     }
 
     // Odpovídá quest zapnutým filtrům? Kategorie je KTERÁKOLI z vybraných
@@ -2211,9 +2235,8 @@
       doneButton.hidden = true;
       const names = activeFilterNames();
       const exists = QUESTS[level].some(matchesFilters);
-      showOnCard(levelNames[level] + " úroveň", exists
-        ? "Všechny questy pro filtry " + names + " máš v této úrovni splněné! 🎉 Zkus odebrat některý filtr."
-        : "Pro filtry " + names + " tu v této úrovni zatím žádný quest není. Zkus odebrat některý filtr ✨");
+      showOnCard(t("level.label", { level: levelNames[level] }),
+        t(exists ? "filters.allDone" : "filters.none", { names }));
     }
 
     // Vrátí kartu do výchozího stavu ("Tvůj side quest se objeví tady.",
@@ -2365,7 +2388,7 @@
         s.get().forEach(code => {
           const tag = document.createElement("button");
           tag.className = "filter-tag";
-          tag.setAttribute("aria-label", "Zrušit filtr " + s.names[code]);
+          tag.setAttribute("aria-label", t("filters.removeAria", { name: s.names[code] }));
           tag.textContent = s.names[code];
           const x = document.createElement("span");
           x.className = "filter-tag-x";
@@ -2387,7 +2410,7 @@
         const button = document.createElement("button");
         button.className = "category";
         button.dataset.code = code;
-        button.textContent = code === "all" ? "Všechny" : s.names[code];
+        button.textContent = code === "all" ? t("filters.all") : s.names[code];
         // Klepnutí na možnost změní jen výběr v okně, ne hlavní obrazovku
         button.addEventListener("click", () => {
           toggleDraft(section, code);
@@ -2475,10 +2498,10 @@
       lastQuestId = quest.id;
       currentQuest = { level: currentLevel, id: quest.id, text: quest.text, category: quest.category, budget: quest.budget, author: quest.author };
 
-      doneButton.textContent = "Hotovo ✓";
+      doneButton.textContent = t("main.done");
       doneButton.disabled = false;
       doneButton.hidden = false;
-      showOnCard(levelNames[currentLevel] + " úroveň", quest.text, quest.category, quest.budget, quest.author);
+      showOnCard(t("level.label", { level: levelNames[currentLevel] }), quest.text, quest.category, quest.budget, quest.author);
       trackEvent("quest-generated");
     });
 
@@ -2494,7 +2517,7 @@
       }
       updateProgress();
       celebrateStreak();
-      doneButton.textContent = "Splněno 🎉";
+      doneButton.textContent = t("main.doneCelebrate");
       doneButton.disabled = true;
       lastDone = quest;
       undoButton.hidden = false;
@@ -2519,15 +2542,15 @@
       lastDone = null;
       currentQuest = quest;
       undoButton.hidden = true;
-      doneButton.textContent = "Hotovo ✓";
+      doneButton.textContent = t("main.done");
       doneButton.disabled = false;
       doneButton.hidden = false;
-      showOnCard(levelNames[quest.level] + " úroveň", quest.text, quest.category, quest.budget, quest.author);
+      showOnCard(t("level.label", { level: levelNames[quest.level] }), quest.text, quest.category, quest.budget, quest.author);
     });
 
     // "Začít znovu": po potvrzení smaže všechny splněné questy
     document.getElementById("reset").addEventListener("click", () => {
-      if (!confirm("Opravdu chceš smazat všechny splněné questy a začít znovu?")) return;
+      if (!confirm(t("main.resetConfirm"))) return;
 
       doneEntries = [];
       saveDone();
@@ -2551,15 +2574,13 @@
       const longest = currentStreak().longest;
       const journalStreak = document.getElementById("journal-streak");
       journalStreak.hidden = longest === 0;
-      journalStreak.textContent = "Nejdelší streak: " + weeksText(longest) + " 🔥";
+      journalStreak.textContent = t("journal.longest", { weeks: weeksText(longest, LANG) });
 
       if (questsStatus !== "ready") {
         journalEmpty.hidden = true;
         const message = document.createElement("p");
         message.className = "journal-empty journal-empty-all";
-        message.textContent = questsStatus === "loading"
-          ? "Načítám questy… ✨ Za chvilku to zkus znovu."
-          : "Deník se ukáže, až se načtou questy 😕 Zkontroluj připojení k internetu a zkus to znovu.";
+        message.textContent = t(questsStatus === "loading" ? "journal.loading" : "journal.error");
         journalList.appendChild(message);
         return;
       }
@@ -2572,7 +2593,7 @@
       }));
       sections.push({
         pool: SPECIAL_QUESTS,
-        title: items => "🌟 Speciální questy · " + items.length,
+        title: items => t("journal.special", { n: items.length }),
         alwaysShow: false
       });
 
@@ -2599,7 +2620,7 @@
         if (items.length === 0) {
           const empty = document.createElement("p");
           empty.className = "journal-empty";
-          empty.textContent = "Zatím tu nic není.";
+          empty.textContent = t("journal.nothing");
           journalList.appendChild(empty);
           return;
         }
@@ -2624,8 +2645,8 @@
           // "Sdílet 📤" u každého splněného questu (okno se otevře nad deníkem)
           const share = document.createElement("button");
           share.className = "share-open";
-          share.textContent = "Sdílet 📤";
-          share.setAttribute("aria-label", "Sdílet quest: " + item.quest.text);
+          share.textContent = t("main.share");
+          share.setAttribute("aria-label", t("journal.shareAria", { text: item.quest.text }));
           share.addEventListener("click", () => openShare(item.quest, item.date));
           li.appendChild(share);
           list.appendChild(li);
@@ -2655,7 +2676,7 @@
     const CARD_SIDE = 72;                                 // okraj kartičky od kraje obrázku
     const CARD_PAD = 64;                                  // vnitřní okraj kartičky
     const SHARE_URL = "https://katerina-g59.github.io/side-quest-app/";
-    const SHARE_TEXT = "Side quest splněný ✅ Vygeneruj si svůj: " + SHARE_URL;
+    const SHARE_TEXT = t("share.text", { url: SHARE_URL });
     const COLOR_WINE = "#772C3A", COLOR_CREAM = "#F4E5A7";
 
     const shareDialog = document.getElementById("share");
@@ -2689,8 +2710,7 @@
 
     // "2026-11-16" → "16. 11." (bez roku)
     function shortDate(date) {
-      const [, month, day] = date.split("-");
-      return Number(day) + ". " + Number(month) + ".";
+      return formatDayMonth(date);   // "16. 11." / "Nov 16" (i18n.js)
     }
 
     // Počká na písma (Playfair Display, Montserrat) – i na české znaky. Bez internetu
@@ -2746,7 +2766,7 @@
       }
       const lineHeight = Math.round(size * 1.25);
       // Štítky: úroveň (u speciálního questu "🌟 Speciální quest") a kategorie
-      const specialPill = shareAdventDay ? "🎄 Adventní kalendář" : "🌟 Speciální quest";
+      const specialPill = shareAdventDay ? t("advent.pill") : t("special.pill");
       const pills = [quest.special ? specialPill : levelNames[quest.level], categoryName(quest.category)].filter(Boolean);
       const height = CARD_PAD + 40 + 32 + lines.length * lineHeight + 36
                    + (pills.length ? 60 + 40 : 0) + 34 + CARD_PAD;
@@ -2781,9 +2801,9 @@
       }
       ctx.fillStyle = "rgba(244, 229, 167, 0.85)";
       const streakNow = currentStreak().current;
-      const topLine = (shareAdventDay ? "🎄 Okénko " + shareAdventDay + " · Splněno" : "✅ Splněno")
+      const topLine = (shareAdventDay ? t("share.imgAdvent", { n: shareAdventDay }) : t("share.imgDone"))
                     + (shareDate ? " · " + shortDate(shareDate) : "")
-                    + (streakNow >= 2 ? " · 🔥 " + weeksText(streakNow) + " v řadě" : "");
+                    + (streakNow >= 2 ? " · " + t("share.imgStreak", { weeks: weeksText(streakNow, LANG) }) : "");
       const topWidth = layout.inner - (shareAdventDay ? 90 : 0);   // místo pro jiskřičky
       let topSize = 32;
       do {
@@ -2822,7 +2842,7 @@
       // Dole: podpis appky
       ctx.fillStyle = "rgba(244, 229, 167, 0.8)";
       let footSize = 28;
-      const foot = "Side Quest Generátor · @after_hours_project_";
+      const foot = t("share.imgFooter");
       do {
         ctx.font = '500 ' + footSize + 'px "Montserrat", Arial, sans-serif';
       } while (ctx.measureText(foot).width > layout.inner && --footSize > 18);
@@ -2987,7 +3007,7 @@
       cardBlob = null;
       shareSendButton.disabled = true;
       shareCardOnlyButton.disabled = true;
-      shareSendButton.textContent = "Připravuju obrázek…";
+      shareSendButton.textContent = t("share.preparing");
 
       await loadShareFonts(shareQuest.text);
       if (id !== shareRenderId) return;
@@ -3003,7 +3023,7 @@
       if (id !== shareRenderId) return;
       storyBlob = story;
       cardBlob = cardOnly;
-      shareSendButton.textContent = "Sdílet";
+      shareSendButton.textContent = t("share.send");
       shareSendButton.disabled = !storyBlob;
       shareCardOnlyButton.disabled = !cardBlob;
     }
@@ -3023,7 +3043,7 @@
       sharePhoto = null;
       sharePhotoInput.value = "";
       sharePhotoRemove.hidden = true;
-      sharePhotoPick.textContent = "Přidej fotku ze svého questu 📷";
+      sharePhotoPick.textContent = t("share.addPhoto");
       setSharePosition("bottom");
       showShareStatus("");
       shareDialog.showModal();
@@ -3080,7 +3100,7 @@
       sharePhotoInput.value = "";
       if (!file) return;
       const session = shareSession;
-      showShareStatus("Načítám fotku…");
+      showShareStatus(t("photo.loading"));
       let photo = null;
       try {
         photo = await loadSharePhoto(file);
@@ -3089,10 +3109,10 @@
       if (photo) {
         sharePhoto = photo;
         sharePhotoRemove.hidden = false;
-        sharePhotoPick.textContent = "Změnit fotku 📷";
+        sharePhotoPick.textContent = t("share.changePhoto");
         showShareStatus("");
       } else {
-        showShareStatus("Tuhle fotku se nepodařilo načíst 😕 Zkus jinou.");
+        showShareStatus(t("photo.error"));
       }
       renderShare();
     });
@@ -3100,7 +3120,7 @@
     sharePhotoRemove.addEventListener("click", () => {
       sharePhoto = null;
       sharePhotoRemove.hidden = true;
-      sharePhotoPick.textContent = "Přidej fotku ze svého questu 📷";
+      sharePhotoPick.textContent = t("share.addPhoto");
       renderShare();
     });
 
@@ -3161,13 +3181,13 @@
           // Zavřená nabídka sdílení není chyba; jiná chyba → aspoň stáhnout
           if (e && e.name !== "AbortError") {
             downloadFile(file);
-            showShareStatus((await copyText(SHARE_TEXT)) ? "Obrázek se stáhl, text je zkopírovaný ✓" : "Obrázek se stáhl ✓");
+            showShareStatus((await copyText(SHARE_TEXT)) ? t("share.downloadedCopied") : t("share.downloaded"));
           }
         }
         return;
       }
       downloadFile(file);
-      showShareStatus((await copyText(SHARE_TEXT)) ? "Zkopírováno ✓" : "Obrázek se stáhl ✓");
+      showShareStatus((await copyText(SHARE_TEXT)) ? t("share.copied") : t("share.downloaded"));
     });
 
     // "Stáhnout jen kartičku": na telefonu nabídka sdílení (tam je "Uložit obrázek" do Fotek),
@@ -3175,7 +3195,7 @@
     shareCardOnlyButton.addEventListener("click", async () => {
       if (!cardBlob) return;
       showShareStatus("");
-      const file = new File([cardBlob], "side-quest-karticka.png", { type: "image/png" });
+      const file = new File([cardBlob], t("share.cardFile"), { type: "image/png" });
       const isPhone = window.matchMedia("(pointer: coarse)").matches;
       if (isPhone && canShareFile(file)) {
         try {
@@ -3186,7 +3206,7 @@
         return;
       }
       downloadFile(file);
-      showShareStatus("Kartička se stáhla ✓");
+      showShareStatus(t("share.cardDownloaded"));
     });
 
     // Zavření okna (✕, klávesa Esc, klepnutí vedle): fotka se zahodí
@@ -3369,13 +3389,11 @@
     function renderDaily() {
       renderTopPill();
       dailyPreview.hidden = !DAILY_PREVIEW_DATE;
-      dailyPreview.textContent = DAILY_PREVIEW_DATE ? "Náhled pro " + formatDate(DAILY_PREVIEW_DATE) : "";
+      dailyPreview.textContent = DAILY_PREVIEW_DATE ? t("daily.preview", { date: formatDate(DAILY_PREVIEW_DATE) }) : "";
 
       if (!dailyQuest) {
         // Questy se nenačetly: jen krátká zpráva, zbytek appky funguje dál
-        dailyText.textContent = questsStatus === "error"
-          ? "Quest dne se teď nepodařilo načíst 😕"
-          : "Načítám Quest dne… ✨";
+        dailyText.textContent = t(questsStatus === "error" ? "daily.error" : "daily.loading");
         dailyText.classList.add("daily-message");
         dailyTags.hidden = true;
         dailyActions.hidden = true;
@@ -3385,7 +3403,7 @@
       const quest = dailyQuest;
       dailyText.textContent = quest.text;
       dailyText.classList.remove("daily-message");
-      dailyLevel.textContent = quest.special ? "🌟 Speciální quest" : levelNames[quest.level] || "";
+      dailyLevel.textContent = quest.special ? t("special.pill") : levelNames[quest.level] || "";
       dailyCategory.textContent = categoryName(quest.category);
       dailyBudget.textContent = budgetName(quest.budget);
       [dailyLevel, dailyCategory, dailyBudget].forEach(tag => { tag.hidden = !tag.textContent; });
@@ -3398,7 +3416,7 @@
 
       dailyDoneButton.hidden = done && !justDone;
       dailyDoneButton.disabled = justDone;
-      dailyDoneButton.textContent = justDone ? "Splněno 🎉" : "Hotovo ✓";
+      dailyDoneButton.textContent = justDone ? t("main.doneCelebrate") : t("main.done");
       dailyAlready.hidden = !done || justDone;
       dailyShareButton.hidden = !done;
       dailyUndoButton.hidden = !justDone;
@@ -3476,22 +3494,22 @@
     // (na úzkém telefonu zkrácené "🎄 Advent", ať se vejde vedle streaku a kolečka)
     function renderTopPill() {
       const today = adventToday();
+      const advent = isAdventSeason(today);
+      const n = advent ? adventTodayWindow(today) : null;
+      const done = advent
+        ? !!(n && adventMap[n] && isDone(adventMap[n].id))
+        : !!(dailyQuest && isDone(dailyQuest.id));
+      const mark = done ? " ✓" : "";
+      // Dlouhý a krátký text (krátký jen na úzkém telefonu, viz CSS .pill-short)
+      const long = document.createElement("span");
+      long.className = "pill-long";
+      long.textContent = t(advent ? "advent.pill" : "daily.pill") + mark;
+      const short = document.createElement("span");
+      short.className = "pill-short";
+      short.textContent = t(advent ? "advent.pillShort" : "daily.pillShort") + mark;
       dailyOpenButton.textContent = "";
-      if (isAdventSeason(today)) {
-        const n = adventTodayWindow(today);
-        const done = n && adventMap[n] && isDone(adventMap[n].id) ? " ✓" : "";
-        const long = document.createElement("span");
-        long.className = "pill-long";
-        long.textContent = "🎄 Adventní kalendář" + done;
-        const short = document.createElement("span");
-        short.className = "pill-short";
-        short.textContent = "🎄 Advent" + done;
-        dailyOpenButton.append(long, short);
-        dailyOpenButton.setAttribute("aria-label", "Adventní kalendář");
-      } else {
-        dailyOpenButton.textContent = dailyQuest && isDone(dailyQuest.id) ? "🌟 Quest dne ✓" : "🌟 Quest dne";
-        dailyOpenButton.removeAttribute("aria-label");
-      }
+      dailyOpenButton.append(long, short);
+      dailyOpenButton.setAttribute("aria-label", long.textContent);
     }
 
     function loadAdventOpened(year) {
@@ -3573,10 +3591,10 @@
       const todayN = adventTodayWindow(today);
       const doneCount = Object.values(adventMap).filter(q => isDone(q.id)).length;
 
-      document.getElementById("advent-progress").textContent = "Splněno " + doneCount + "/24 okének";
+      document.getElementById("advent-progress").textContent = t("advent.progress", { n: doneCount });
       const preview = document.getElementById("advent-preview");
       preview.hidden = !DAILY_PREVIEW_DATE;
-      preview.textContent = DAILY_PREVIEW_DATE ? "Náhled pro " + formatDate(DAILY_PREVIEW_DATE) : "";
+      preview.textContent = DAILY_PREVIEW_DATE ? t("daily.preview", { date: formatDate(DAILY_PREVIEW_DATE) }) : "";
 
       adventWindowsBox.querySelectorAll(".advent-window").forEach(button => {
         const n = Number(button.dataset.n);
@@ -3589,13 +3607,14 @@
         button.classList.toggle("today", n === todayN);
         button.classList.toggle("selected", n === adventSelected);
         button.querySelector(".advent-check").hidden = !done;
-        button.setAttribute("aria-label", "Okénko " + n
-          + (!unlocked ? ", otevře se " + n + ". 12." : isOpen ? ", otevřené" : ", můžeš otevřít")
-          + (done ? ", splněno" : ""));
+        button.setAttribute("aria-label", t("advent.windowAria", { n })
+          + (!unlocked ? t("advent.ariaLocked", { date: formatDayMonth(adventDateFor(n, year)) })
+             : isOpen ? t("advent.ariaOpen") : t("advent.ariaCanOpen"))
+          + (done ? t("advent.ariaDone") : ""));
       });
 
       if (adventMapStatus === "error" || questsStatus === "error") {
-        adventMessage.textContent = "Kalendář se teď nepodařilo načíst 😕 Zkontroluj připojení a zkus to znovu.";
+        adventMessage.textContent = t("advent.loadError");
       }
 
       // Quest vybraného okénka (jako u Questu dne: Hotovo / Zpět / Sdílet)
@@ -3603,7 +3622,7 @@
       adventCard.hidden = !quest;
       if (!quest) return;
       document.getElementById("advent-card-day").textContent =
-        "Okénko " + adventSelected + " · " + adventSelected + ". 12.";
+        t("advent.cardDay", { n: adventSelected, date: formatDayMonth(adventDateFor(adventSelected, year)) });
       document.getElementById("advent-text").textContent = quest.text;
       const tags = [
         ["advent-level", levelNames[quest.level] || ""],
@@ -3620,7 +3639,7 @@
       const justDone = done && adventJustDone === quest.id;
       adventDoneButton.hidden = done && !justDone;
       adventDoneButton.disabled = justDone;
-      adventDoneButton.textContent = justDone ? "Splněno 🎉" : "Hotovo ✓";
+      adventDoneButton.textContent = justDone ? t("main.doneCelebrate") : t("main.done");
       document.getElementById("advent-already").hidden = !done || justDone;
       adventShareButton.hidden = !done;
       adventUndoButton.hidden = !justDone;
@@ -3638,9 +3657,7 @@
         return;
       }
       if (!adventMap[n]) {
-        adventMessage.textContent = adventMapStatus === "loading"
-          ? "Načítám kalendář… ✨"
-          : "Tohle okénko se teď nepodařilo načíst 😕 Zkus to za chvilku znovu.";
+        adventMessage.textContent = t(adventMapStatus === "loading" ? "advent.loading" : "advent.windowError");
         return;
       }
       adventMessage.textContent = "";
@@ -3671,7 +3688,7 @@
       adventBox.showModal();
       adventBox.scrollTop = 0;
       if (adventMapYear !== year || adventMapStatus === "error") {
-        adventMessage.textContent = "Načítám kalendář… ✨";
+        adventMessage.textContent = t("advent.loading");
         await loadAdventMap(year);
         adventMessage.textContent = "";
         renderAdvent();
@@ -3736,10 +3753,10 @@
     // Jediná nová věc v paměti prohlížeče: které oslavy už se ukázaly (aby každá byla jen jednou).
     const STREAK_SHOWN_KEY = storageKey("sideQuestStreakMilestones");
     const streakMessages = {
-      2: "🔥 2 týdny v řadě! Krásný začátek, jen tak dál.",
-      4: "🔥 Celý měsíc side questů! Z tohohle se stává zvyk.",
-      8: "🔥 8 týdnů v řadě! Můžeš na sebe být pyšná.",
-      12: "🔥 12 týdnů! Čtvrt roku malých dobrodružství 👑"
+      2: t("streak.m2"),
+      4: t("streak.m4"),
+      8: t("streak.m8"),
+      12: t("streak.m12")
     };
 
     const streakBadgeButton = document.getElementById("streak-badge");   // "🔥 3" vedle kolečka
@@ -3781,15 +3798,17 @@
       const badge = streakBadge(s);
       streakBadgeButton.hidden = !badge;
       streakBadgeButton.textContent = badge;
-      streakBadgeButton.setAttribute("aria-label", "Streak: " + weeksText(s.current) + " v řadě"
-        + (s.missingThisWeek ? ", tento týden ti ještě chybí quest" : "") + ". Otevřít profil");
+      streakBadgeButton.setAttribute("aria-label", t("streak.badgeAria", {
+        weeks: weeksText(s.current, LANG),
+        missing: s.missingThisWeek ? t("streak.badgeAriaMissing") : ""
+      }));
 
       streakText.textContent = s.current > 0
-        ? "🔥 " + weeksText(s.current) + " v řadě"
-        : "Zatím žádný streak. Stačí 1 quest za týden ✨";
+        ? "🔥 " + t("streak.inRow", { weeks: weeksText(s.current, LANG) })
+        : t("streak.none");
       streakHint.hidden = !s.missingThisWeek;
       profileLongest.hidden = s.longest === 0;
-      profileLongest.textContent = "Nejdelší streak: " + weeksText(s.longest);
+      profileLongest.textContent = t("streak.longest", { weeks: weeksText(s.longest, LANG) });
 
       // Právě běží oslava, ale streak mezitím klesl ("Zpět", "Začít znovu") → hned zmizí
       if (streakCelebrationTimer && s.current < streakCelebrating) hideStreakToast();
@@ -3914,10 +3933,10 @@
         document.getElementById(letterId).textContent = letter;
         document.getElementById(letterId).hidden = !!photo;
       });
-      document.getElementById("profile-photo-pick").textContent = photo ? "Změnit fotku 📷" : "Přidat fotku 📷";
+      document.getElementById("profile-photo-pick").textContent = photo ? t("profile.changePhoto") : t("profile.addPhoto");
       document.getElementById("profile-photo-remove").hidden = !photo;
-      document.getElementById("profile-photo-circle").setAttribute("aria-label", photo ? "Změnit fotku" : "Přidat fotku");
-      profileGreeting.textContent = name ? "Ahoj, " + name + " ✨" : "Ahoj ✨";
+      document.getElementById("profile-photo-circle").setAttribute("aria-label", photo ? t("profile.changePhotoAria") : t("profile.addPhotoAria"));
+      profileGreeting.textContent = name ? t("profile.helloName", { name }) : t("profile.hello");
     }
 
     // Výběr fotky: klepnutí na kolečko nebo na odkaz (telefon nabídne galerii i fotoaparát)
@@ -3928,13 +3947,13 @@
       const file = profilePhotoInput.files && profilePhotoInput.files[0];
       profilePhotoInput.value = "";
       if (!file) return;
-      showProfilePhotoNote("Načítám fotku…");
+      showProfilePhotoNote(t("photo.loading"));
       let photo = null;
       try {
         photo = await makeProfilePhoto(file);
       } catch (e) {}
       if (!photo) {
-        showProfilePhotoNote("Tuhle fotku se nepodařilo načíst 😕 Zkus jinou.");
+        showProfilePhotoNote(t("photo.error"));
         return;
       }
       if (saveProfilePhoto(photo)) {
@@ -3942,7 +3961,7 @@
         showProfilePhotoNote("");
       } else {
         profilePhotoMemory = photo;   // ukáže se aspoň do zavření appky
-        showProfilePhotoNote("Fotku se nepodařilo uložit, po zavření appky zmizí.");
+        showProfilePhotoNote(t("profile.photoSaveError"));
       }
       renderProfileName();
     });
@@ -3999,7 +4018,7 @@
       if (questsStatus !== "ready") {
         document.getElementById("stat-total").textContent = doneEntries.length;
         document.getElementById("stat-daily").textContent = "–";
-        document.getElementById("stat-levels").textContent = "Statistiky po úrovních se ukážou, až se načtou questy.";
+        document.getElementById("stat-levels").textContent = t("profile.levelsLoading");
         return;
       }
       const known = doneEntries.filter(entry => questById(entry.id));
@@ -4025,7 +4044,7 @@
       swatch.style.background = "radial-gradient(circle, " + theme.wine + " 0 52%, " + theme.cream + " 55%)";
       swatch.style.setProperty("--theme-check", theme.cream);
       const label = document.createElement("span");
-      label.textContent = theme.name;
+      label.textContent = t("theme." + code);
       button.append(swatch, label);
       button.addEventListener("click", () => {
         if (document.documentElement.dataset.theme !== code) trackEvent("theme-" + code);
@@ -4101,7 +4120,7 @@
       const note = document.getElementById("stats-excluded");
       const excluded = isStatsExcluded();
       note.hidden = !excluded && !justChanged;
-      note.textContent = excluded ? "✓ Tohle zařízení se nepočítá" : "Tohle zařízení se zase počítá";
+      note.textContent = excluded ? t("profile.statsExcluded") : t("profile.statsIncluded");
     }
 
     document.getElementById("stats-note").addEventListener("click", () => {
@@ -4140,6 +4159,43 @@
 
     renderProfileName();
 
+    // ----- Jazyk: CZ / EN (zatím jen na stagingu, I18N_ON v i18n.js) -----
+    // Volba se uloží a stránka se znovu načte (a znovu otevře profil). Postup, deník, streak,
+    // okénka ani profil se tím nemění – ukládají se podle ID, ne podle textu.
+    const REOPEN_PROFILE_KEY = "sideQuestReopenProfile";
+    const langOptions = document.querySelectorAll("#lang-options .category");
+    document.getElementById("lang-section").hidden = !I18N_ON;
+
+    function renderLangOptions() {
+      langOptions.forEach(b => {
+        const on = b.dataset.lang === LANG;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-pressed", String(on));
+      });
+    }
+    renderLangOptions();
+
+    langOptions.forEach(b => {
+      b.addEventListener("click", () => {
+        const lang = b.dataset.lang;
+        if (!I18N_ON || lang === LANG) return;
+        trackEvent("lang-" + lang);
+        saveLang(lang);
+        try { sessionStorage.setItem(REOPEN_PROFILE_KEY, "1"); } catch (e) {}
+        location.reload();
+      });
+    });
+
+    // Po přepnutí jazyka: profil se otevře znovu, jako by se nic nestalo
+    function reopenProfileAfterLangSwitch() {
+      let reopen = false;
+      try {
+        reopen = sessionStorage.getItem(REOPEN_PROFILE_KEY) === "1";
+        sessionStorage.removeItem(REOPEN_PROFILE_KEY);
+      } catch (e) {}
+      if (reopen) openProfile();
+    }
+
     // ===== Napiš mi 💌 (zpětná vazba do Supabase) =====
     // Databáze dovolí veřejnému klíči zprávy jen přidávat, ne číst. Proto posíláme
     // "Prefer: return=minimal" (nechceme uložený řádek zpátky – jinak by to selhalo).
@@ -4148,9 +4204,9 @@
 
     // Poděkování po odeslání (návrh questu má vlastní text: se souhlasem s podpisem / bez něj)
     const feedbackThanksTexts = {
-      questCredit: "Děkuju moc, zpráva dorazila! 💌\nKdyž tvůj quest přidám, bude u něj tvůj Instagram. Tak sleduj appku, třeba ho brzy potkáš ✨",
-      quest: "Děkuju moc, zpráva dorazila! 💌\nKdyž tvůj quest přidám, objeví se v appce bez podpisu.",
-      other: "Děkuju moc, zpráva dorazila! 💌\nKaždá zpětná vazba mi pomáhá appku vylepšovat."
+      questCredit: t("feedback.thanksCredit"),
+      quest: t("feedback.thanksQuest"),
+      other: t("feedback.thanksOther")
     };
 
     const feedbackDialog = document.getElementById("feedback");
@@ -4224,7 +4280,7 @@
       feedbackConsent.hidden = !consentAsked();
       feedbackCounter.textContent = feedbackMessage.value.length + "/500";
       feedbackSend.disabled = feedbackSending || !feedbackType || !feedbackMessage.value.trim();
-      feedbackSend.textContent = feedbackSending ? "Odesílám… ✨" : "Odeslat 💌";
+      feedbackSend.textContent = feedbackSending ? t("feedback.sending") : t("feedback.send");
     }
 
     feedbackTypeButtons.forEach(button => {
@@ -4245,7 +4301,7 @@
       // Ochrana proti spamu: max 1 zpráva za 30 sekund
       const waitLeft = Math.ceil(FEEDBACK_WAIT - (Date.now() - lastFeedbackTime()) / 1000);
       if (waitLeft > 0 && waitLeft <= FEEDBACK_WAIT) {
-        showFeedbackStatus("Chvilku strpení ⏳ Další zprávu můžeš poslat za " + waitLeft + " s.");
+        showFeedbackStatus(t("feedback.wait", { s: waitLeft }));
         return;
       }
 
@@ -4291,7 +4347,7 @@
         trackEvent("feedback-sent");   // jen název události – nikdy obsah zprávy
       } catch (err) {
         // Nepovedlo se: text zůstane ve formuláři, stačí to zkusit znovu
-        showFeedbackStatus("Zprávu se teď nepodařilo odeslat 😕 Zkontroluj připojení k internetu a zkus to znovu. Tvůj text tu zůstal.");
+        showFeedbackStatus(t("feedback.error"));
       } finally {
         clearTimeout(timer);
         feedbackSending = false;
@@ -4317,6 +4373,7 @@
 
     // Hned po otevření stránky načteme questy ze Supabase
     loadQuests();
+    reopenProfileAfterLangSwitch();
   </script>
 </body>
 </html>

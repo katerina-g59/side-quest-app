@@ -45,6 +45,7 @@
   </main>
 
   <!-- Stejné soubory, jaké používá appka -->
+  <script src="i18n.js"></script>
   <script src="streak.js"></script>
   <script src="themes.js"></script>
   <script src="advent.js"></script>
@@ -161,6 +162,33 @@
       check("Advent: datum okénka a zpráva u zamčeného", [adventDateFor(5, 2026), adventLockedText(13)], ["2026-12-05", "Ještě chvilku… otevře se 13. 12."]);
       const lightRatio = contrastRatio(ADVENT_LIGHT_TEXT, ADVENT_LIGHT);
       results.push({ name: "Advent: číslo na teplém světle v okénku – kontrast " + lightRatio.toFixed(1), ok: lightRatio >= 4.5, detail: lightRatio >= 4.5 ? "" : "potřeba aspoň 4,5" });
+
+      // ===== Jazyky: má každý text češtinu i angličtinu? =====
+      const csKeys = Object.keys(TEXTS.cs), enKeys = Object.keys(TEXTS.en);
+      const missingEn = csKeys.filter(k => typeof TEXTS.en[k] !== "string" || !TEXTS.en[k].trim());
+      const missingCs = enKeys.filter(k => typeof TEXTS.cs[k] !== "string" || !TEXTS.cs[k].trim());
+      results.push({ name: "Jazyky: každý klíč má anglický text (" + csKeys.length + " klíčů)", ok: missingEn.length === 0,
+        detail: missingEn.length ? "chybí anglicky: " + missingEn.join(", ") : "" });
+      results.push({ name: "Jazyky: každý klíč má český text (" + enKeys.length + " klíčů)", ok: missingCs.length === 0,
+        detail: missingCs.length ? "chybí česky: " + missingCs.join(", ") : "" });
+      // Proměnné jako {n} nebo {date} musí být v obou jazycích stejné, jinak by se třeba ztratilo číslo
+      const vars = text => (String(text).match(/\{\w+\}/g) || []).sort().join(",");
+      const badVars = csKeys.filter(k => k in TEXTS.en && vars(TEXTS.cs[k]) !== vars(TEXTS.en[k]));
+      results.push({ name: "Jazyky: stejné proměnné ({n}, {date}…) v češtině i angličtině", ok: badVars.length === 0,
+        detail: badVars.length ? "nesedí u: " + badVars.join(", ") : "" });
+      check("Jazyky: každý barevný motiv má název v obou jazycích",
+        Object.keys(THEMES).every(c => TEXTS.cs["theme." + c] && TEXTS.en["theme." + c]), true);
+      check("Jazyky: t() doplní proměnné", [t("main.progress", { done: 3, total: 43 }, "cs"), t("main.progress", { done: 3, total: 43 }, "en")],
+        ["Splněno 3/43", "Done 3/43"]);
+      check("Jazyky: neznámý klíč se ukáže jako klíč (nic nespadne)", t("tohle.neexistuje"), "tohle.neexistuje");
+      check("Jazyky: anglické množné číslo (1 week, 2 weeks, 0 weeks)", [1, 2, 5, 0].map(n => weeksText(n, "en")),
+        ["1 week", "2 weeks", "5 weeks", "0 weeks"]);
+      check("Jazyky: data česky (16. 11. / 6. 11. 2026)", [formatDayMonth("2026-11-16", "cs"), formatFullDate("2026-11-06", "cs")],
+        ["16. 11.", "6. 11. 2026"]);
+      check("Jazyky: data anglicky (Nov 16 / Nov 6, 2026)", [formatDayMonth("2026-11-16", "en"), formatFullDate("2026-11-06", "en")],
+        ["Nov 16", "Nov 6, 2026"]);
+      check("Jazyky: zamčené okénko anglicky", t("advent.locked", { date: formatDayMonth("2026-12-13", "en") }, "en"),
+        "Patience, babe… opens Dec 13");
     } catch (e) {
       results.push({ name: "Test spadl s chybou", ok: false, detail: String(e) });
     }

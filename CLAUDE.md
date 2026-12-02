@@ -395,9 +395,12 @@ A small web page that gives overwhelmed young women working in corporate a rando
   - `CATEGORIES` maps a short code without diacritics to the display name:
     `odvaha` „Odvaha 💪", `dobrodruzstvi` „Dobrodružství 🗺️", `komunita` „Komunita 💬",
     `metime` „Me time 💄", `kreativita` „Kreativita 🎨", `vzdelavani` „Vzdělávání 🎓".
-    The filter buttons are built from this list, so a new category only needs a new line here.
+    The filter buttons are built from this list. The display names come from `i18n.js`
+    (keys `cat.<code>`), so a new category needs a new line here **and** `cat.<code>` in
+    both languages.
   - `BUDGETS` does the same for budget: `zdarma` „Zdarma 🆓", `do500` „Do 500 Kč 💸",
-    `vicnez500` „Víc než 500 Kč 💰".
+    `vicnez500` „Víc než 500 Kč 💰" (keys `budget.<code>`; English Free / Low budget /
+    Treat yourself).
   - `loadQuests()` fetches the quests and sorts them into `QUESTS` =
     `{ easy: [...], medium: [...], hard: [...] }`, each
     `{ id, level, category, budget, text, author, addedOn, special }`
@@ -428,7 +431,10 @@ A small web page that gives overwhelmed young women working in corporate a rando
   - It also checks the **Advent rules**: the window order, unlocking on 30. 11. / 1.,
     12.–13., 24. and 25.–31. 12. / 2. 1., and the contrast of the number on the warm
     light.
-  - It shows ✅/❌ plus „80 / 80 prošlo ✅" (incl. the Vánoce season dates).
+  - It also checks the **languages** (section „Jazyky"): every key in `TEXTS` exists in
+    both Czech and English, the `{placeholders}` match, every theme has a name in both,
+    plus English plurals and dates. A missing translation shows as ❌.
+  - It shows ✅/❌ plus „90 / 90 prošlo ✅" (incl. the Vánoce season dates and languages).
   - **After changing a theme colour, open `tests.html`.** In Šalvěj the green was
     darkened to `#44604C` because the first shade only reached 4.2 on the card.
   - **Open it after every change to the streak.** New cases go in as more `check(...)`
@@ -446,6 +452,11 @@ A small web page that gives overwhelmed young women working in corporate a rando
   - `SUPABASE_ENVS`, `APP_ENV`, `SUPABASE_URL`, `SUPABASE_KEY`, `storageKey()`
   - loaded first in `<head>`; must stay in the same folder
   - `index.html` no longer defines the Supabase address itself
+- `i18n.js` – the dictionary of all app texts in Czech + English (see "Languages"):
+  - `TEXTS`, `t()`, `LANG`, `I18N_ON`, `loadLang` / `saveLang`, `formatDayMonth`,
+    `formatFullDate`
+  - loaded in `<head>` right after `env.js` and by `tests.html`; must stay in the same
+    folder
 - `.gitignore` – keeps `supabase/staging-data.sql` off GitHub.
 - `supabase/staging-schema.sql` / `supabase/staging-data.sql` – staging setup (see
   "Staging").
@@ -677,6 +688,8 @@ No frameworks, no build step, nothing to install. Supabase is called with a plai
     actually changes
   - `advent-opened` (the calendar opened), `advent-window` (a window opened for the first
     time), `advent-done` (Hotovo in the calendar)
+  - `lang-cs` / `lang-en`: the language was switched by hand in the profile (not the
+    automatic choice)
 - **Rule (never break):**
   - events are sent **only** via `trackEvent(name)`, which ignores any name not in
     `STATS_EVENTS`
@@ -737,9 +750,44 @@ No frameworks, no build step, nothing to install. Supabase is called with a plai
    (canvas) and only the user sends the finished image, through her own share menu.
    The profile photo is stored only in localStorage on her device.
    Never upload, log or store a photo anywhere.
-5. **All quest text and UI text is in Czech.** The quests are written for women,
-   so use feminine verb forms (e.g. „nebyla", „vděčná"). Code comments in the files
-   are in Czech too.
+5. **Quest texts are in Czech; UI texts are in Czech and English.** The quests are
+   written for women, so use feminine verb forms (e.g. „nebyla", „vděčná"). Code
+   comments in the files are in Czech too.
+   - **Every new text users see goes into `i18n.js` in BOTH languages** (never written
+     straight into `index.html` or the script). `tests.html` shows ❌ if one is missing.
+   - The feedback email, `deviceInfo()` and `tests.html` stay Czech.
+
+## Languages (Czech + English, Dec 2026)
+- **Status: step 1 done, on staging only.** `I18N_ON = APP_ENV === "staging"` in
+  `i18n.js`: on production the app is always Czech and the CZ / EN switch is hidden.
+  Launching it = changing that line to `true` (after step 2).
+- **The dictionary:** `TEXTS = { cs: {...}, en: {...} }` in `i18n.js`, with dotted keys by
+  area (`main.*`, `level.*`, `cat.*`, `budget.*`, `filters.*`, `journal.*`, `daily.*`,
+  `advent.*`, `streak.*`, `profile.*`, `theme.*`, `share.*`, `feedback.*`, …).
+  - `t(key, params)` returns the text in `LANG`, filling `{name}` placeholders. A missing
+    English text falls back to Czech, a missing key shows the key.
+  - Static HTML: `data-i18n="key"` (text), `data-i18n-aria="key"` (aria-label, and
+    `title` if present), `data-i18n-placeholder="key"`; filled by `applyStaticTexts()` at
+    the start of the script. Texts built in JS call `t()`.
+  - Plurals: `weeksText(n, lang)` in `streak.js`. Dates: `formatDayMonth` („16. 11." /
+    „Nov 16") and `formatFullDate` („6. 11. 2026" / „Nov 6, 2026").
+  - The share image texts are translated too (top line, pills, footer
+    „Side Quest Generator · @after_hours_project_").
+  - English is in the owner's voice: friendly and playful, not word-for-word. App name
+    „Side Quest Generator"; levels Easy / Medium / Bold; „Quest of the day".
+- **Choosing the language** (`loadLang()`): the saved choice in localStorage
+  `sideQuestLang` (`staging:` prefixed on staging) wins; otherwise the browser language:
+  `cs` or `sk` → Czech, anything else → English. `<html lang>` is set.
+- **The switch:** section „Jazyk" in the profile (after Barvy), buttons CZ / EN. A tap
+  saves the choice, sends `lang-cs` / `lang-en`, and **reloads the page**, reopening the
+  profile afterwards (sessionStorage `sideQuestReopenProfile`). Progress, deník, streak,
+  Advent windows, name, photo and theme are never touched.
+- **Step 2 (next):** English quest texts in the database (staging and production), then
+  the owner tests on staging, then flip `I18N_ON` for production.
+- **Testing:** `tests.html` (keys in both languages); in the app with headless Edge:
+  `staging:sideQuestLang = "en"`, every `[data-i18n]` element equals `TEXTS.en[key]`,
+  the switch back to CZ keeps progress, `?env=production` stays Czech with no switch.
+  `--accept-lang=en-US` / `sk-SK` checks the automatic choice.
 
 ## Look
 - Colors (the Víno defaults in `:root` in `index.html`): wine `#772C3A`, cream `#F4E5A7`,
@@ -942,6 +990,8 @@ writing code.
     moving Začít znovu / Napiš mi; (3) themes. The Quest dne pill now sits in the top
     row too (left).
 - ~~**Advent calendar**~~ – done (Dec 2026), see above.
+- **English version:** step 1 (app texts, staging only) done Dec 2026. Step 2: quest
+  translations in the database, then launch on production (`I18N_ON`).
 - **Advent calendar 2027:** before December 2027, add overrides for 2027-12-01 … 24
   (reuse or rewrite the 24 quests; the Advent Sundays move to 5., 12. and 19. 12.).
 - **Syncing progress across devices (later)**, so the phone and the computer know
