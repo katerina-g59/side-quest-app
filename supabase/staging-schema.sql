@@ -2,7 +2,7 @@
 --
 -- Jak použít: projekt "side-quest-app-staging" → SQL Editor → vložit celý soubor → Run.
 -- Je to výsledný stav všech skriptů dohromady (setup, add-budget, fill-budget,
--- add-feedback, add-credit, add-daily-quest) – BEZ DAT: žádné questy, žádné zprávy.
+-- add-feedback, add-credit, add-daily-quest, add-quest-english) – BEZ DAT: žádné questy, žádné zprávy.
 -- Questy a speciální dny se zkopírují zvlášť (staging-data.sql).
 --
 -- Jde spustit i znovu. Vytváří jen to, co chybí, nic nemaže – ani kdyby se omylem
@@ -39,6 +39,12 @@ alter table public.quests add constraint quests_budget_check
 alter table public.quests drop constraint if exists quests_author_instagram_check;
 alter table public.quests add constraint quests_author_instagram_check
   check (author_instagram is null or author_instagram ~ '^[A-Za-z0-9._]{1,30}$');
+
+-- Anglický text questu (add-quest-english.sql)
+alter table public.quests add column if not exists text_en text;
+alter table public.quests drop constraint if exists quests_text_en_check;
+alter table public.quests add constraint quests_text_en_check
+  check (text_en is null or (length(trim(text_en)) > 0 and length(text_en) <= 500));
 
 -- Bezpečnost: RLS zapnuté, anon smí jen číst
 alter table public.quests enable row level security;

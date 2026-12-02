@@ -2264,7 +2264,7 @@
       const timer = setTimeout(() => controller.abort(), 10000);
       try {
         const response = await fetch(
-          SUPABASE_URL + "/rest/v1/quests?select=id,level,category,budget,text,author_instagram,added_on,special_only&order=id",
+          SUPABASE_URL + "/rest/v1/quests?select=id,level,category,budget,text,text_en,author_instagram,added_on,special_only&order=id",
           { headers: { apikey: SUPABASE_KEY }, signal: controller.signal }
         );
         if (!response.ok) throw new Error("Supabase odpověděl " + response.status);
@@ -2278,8 +2278,10 @@
         const special = [];
         rows.forEach(row => {
           if (!loaded[row.level]) return;
+          // V angličtině anglický text (sloupec text_en); když chybí, zůstane český.
+          const text = LANG === "en" && typeof row.text_en === "string" && row.text_en.trim() ? row.text_en : row.text;
           const quest = {
-            id: row.id, level: row.level, category: row.category, budget: row.budget, text: row.text,
+            id: row.id, level: row.level, category: row.category, budget: row.budget, text: text,
             author: row.author_instagram, addedOn: row.added_on || "2026-01-01", special: row.special_only === true
           };
           (quest.special ? special : loaded[row.level]).push(quest);

@@ -404,6 +404,7 @@ A small web page that gives overwhelmed young women working in corporate a rando
   - `loadQuests()` fetches the quests and sorts them into `QUESTS` =
     `{ easy: [...], medium: [...], hard: [...] }`, each
     `{ id, level, category, budget, text, author, addedOn, special }`
+    (`text` is `text_en` when the app is in English and it's filled in, else the Czech `text`)
     (`author` = `author_instagram`, usually empty). Special-only quests go into
     `SPECIAL_QUESTS` instead, never into `QUESTS`.
   - Quest dne: `DAILY_START`, `DAILY_LEVELS`, `DAILY_BUDGETS`, `pragueDate()`,
@@ -486,7 +487,7 @@ No frameworks, no build step, nothing to install. Supabase is called with a plai
 - `budget` is required (NOT NULL) and only allows 3 codes (constraint `quests_budget_check`):
   `zdarma` „Zdarma 🆓", `do500` „Do 500 Kč 💸", `vicnez500` „Víc než 500 Kč 💰".
   The display names live in `BUDGETS` in `index.html` (used by the Budget filter and
-  the card label). The app selects `id, level, category, budget, text, author_instagram,
+  the card label). The app selects `id, level, category, budget, text, text_en, author_instagram,
   added_on, special_only`, and reads `daily_quest_overrides` for the Quest dne.
 - `author_instagram` (optional): the Instagram of the woman who suggested the quest,
   without @. Constraint `quests_author_instagram_check` allows only
@@ -500,7 +501,11 @@ No frameworks, no build step, nothing to install. Supabase is called with a plai
   `add-feedback.sql` (feedback table, insert-only) → `add-credit.sql`
   (`quests.author_instagram`, `feedback.consent_credit`) → `add-daily-quest.sql`
   (`quests.added_on`, `quests.special_only`, table `daily_quest_overrides`; run
-  20 Nov 2026). All are safe to re-run.
+  20 Nov 2026) → `add-quest-english.sql` (`quests.text_en`) → `fill-quest-english.sql`
+  (the English texts by ID; Dec 2026). All are safe to re-run.
+- `text_en` (optional, max 500, not blank): the English text of the quest. Shown when the
+  app is in English; if empty, English users see the Czech `text`. Readable by the
+  public key like the rest of `quests` (nothing else changed in security).
 - `added_on` (date, NOT NULL): when the quest was added. Existing quests have
   2026-01-01; the default for new rows is today's Czech date
   (`(now() at time zone 'Europe/Prague')::date`). It's used by the Quest dne deck.
@@ -527,15 +532,16 @@ No frameworks, no build step, nothing to install. Supabase is called with a plai
   A new column the app asks for must exist **before** the app version using it is pushed
   (otherwise quest loading / sending fails).
 - **Adding or fixing a quest:** Supabase → Table Editor → `quests` → Insert row (or edit
-  the text). Fill in a budget too. Same ID rules as below. Feminine verb forms. The app picks it up on reload.
+  the text). Fill in a budget too. Same ID rules as below. Feminine verb forms. Also fill
+  in `text_en` (the English version, in the owner's friendly voice). The app picks it up on reload.
 - **Adding a quest someone suggested (owner's manual approval steps):**
   1. Table Editor → `feedback`: find the row with `type = quest`, and note its
      `instagram` and `consent_credit`.
   2. Table Editor → `quests`: sort by `id` and find the highest number in the chosen
      level. The new quest gets the **next free number** (never reuse an ID; never
      `medium-032`).
-  3. Insert row: `id`, `level`, `category`, `budget`, and `text` (rewritten if needed,
-     feminine verb forms).
+  3. Insert row: `id`, `level`, `category`, `budget`, `text` (rewritten if needed,
+     feminine verb forms) and `text_en` (the English version).
   4. Fill in `author_instagram` (without @) **only if** `consent_credit` is true **and**
      the owner has opened `instagram.com/<handle>` and checked the account exists.
      Otherwise leave it empty: the quest is added without a signature.
@@ -758,9 +764,10 @@ No frameworks, no build step, nothing to install. Supabase is called with a plai
    - The feedback email, `deviceInfo()` and `tests.html` stay Czech.
 
 ## Languages (Czech + English, Dec 2026)
-- **Status: step 1 done, on staging only.** `I18N_ON = APP_ENV === "staging"` in
+- **Status: steps 1 + 2 done, on staging only.** `I18N_ON = APP_ENV === "staging"` in
   `i18n.js`: on production the app is always Czech and the CZ / EN switch is hidden.
-  Launching it = changing that line to `true` (after step 2).
+  Launching it = changing that line to `true` (after the owner has tested on staging and
+  `fill-quest-english.sql` has been run in production).
 - **The dictionary:** `TEXTS = { cs: {...}, en: {...} }` in `i18n.js`, with dotted keys by
   area (`main.*`, `level.*`, `cat.*`, `budget.*`, `filters.*`, `journal.*`, `daily.*`,
   `advent.*`, `streak.*`, `profile.*`, `theme.*`, `share.*`, `feedback.*`, …).
@@ -782,8 +789,13 @@ No frameworks, no build step, nothing to install. Supabase is called with a plai
   saves the choice, sends `lang-cs` / `lang-en`, and **reloads the page**, reopening the
   profile afterwards (sessionStorage `sideQuestReopenProfile`). Progress, deník, streak,
   Advent windows, name, photo and theme are never touched.
-- **Step 2 (next):** English quest texts in the database (staging and production), then
-  the owner tests on staging, then flip `I18N_ON` for production.
+- **Step 2 (quest texts, Dec 2026):** column `quests.text_en`, filled for all 177 quests
+  by `supabase/fill-quest-english.sql`. Czech traditions (St. Barbara's branch, the
+  walnut-shell boat) are kept with a short explanation. `loadQuests()` picks `text_en` in
+  English, so the card, Quest of the day, Advent, deník and share image all follow.
+  Missing `text_en` → Czech text. Progress is by ID, so switching never touches it.
+- **Next:** the owner tests on staging, runs `fill-quest-english.sql` in production, then
+  flip `I18N_ON` to `true`.
 - **Testing:** `tests.html` (keys in both languages); in the app with headless Edge:
   `staging:sideQuestLang = "en"`, every `[data-i18n]` element equals `TEXTS.en[key]`,
   the switch back to CZ keeps progress, `?env=production` stays Czech with no switch.
@@ -990,8 +1002,8 @@ writing code.
     moving Začít znovu / Napiš mi; (3) themes. The Quest dne pill now sits in the top
     row too (left).
 - ~~**Advent calendar**~~ – done (Dec 2026), see above.
-- **English version:** step 1 (app texts, staging only) done Dec 2026. Step 2: quest
-  translations in the database, then launch on production (`I18N_ON`).
+- **English version:** app texts (step 1) and quest texts (step 2) done Dec 2026, on
+  staging only. Next: launch on production (`I18N_ON`).
 - **Advent calendar 2027:** before December 2027, add overrides for 2027-12-01 … 24
   (reuse or rewrite the 24 quests; the Advent Sundays move to 5., 12. and 19. 12.).
 - **Syncing progress across devices (later)**, so the phone and the computer know
