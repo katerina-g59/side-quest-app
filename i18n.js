@@ -200,6 +200,12 @@ const TEXTS = {
 
     "photo.loading": "Načítám fotku…",
     "photo.error": "Tuhle fotku se nepodařilo načíst 😕 Zkus jinou.",
+    "crop.title": "Uprav fotku",
+    "crop.hint": "Posuň fotku prstem, přibliž dvěma prsty nebo posuvníkem",
+    "crop.areaAria": "Výřez fotky. Šipky posouvají fotku, plus a mínus přibližují.",
+    "crop.zoom": "Přiblížení",
+    "crop.save": "Uložit",
+    "crop.cancel": "Zrušit",
 
     "theme.vino": "Víno",
     "theme.levandule": "Levandule",
@@ -373,6 +379,12 @@ const TEXTS = {
 
     "photo.loading": "Loading your photo…",
     "photo.error": "Couldn't load this photo 😕 Try another one.",
+    "crop.title": "Adjust your photo",
+    "crop.hint": "Drag to move, pinch or use the slider to zoom",
+    "crop.areaAria": "Photo crop. Arrow keys move the photo, plus and minus zoom.",
+    "crop.zoom": "Zoom",
+    "crop.save": "Save",
+    "crop.cancel": "Cancel",
 
     "theme.vino": "Wine",
     "theme.levandule": "Lavender",

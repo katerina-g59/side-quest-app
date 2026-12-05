@@ -51,9 +51,27 @@ A small web page that gives overwhelmed young women working in corporate a rando
     - **Once set:** the photo shows in both circles (an `<img>` over the letter). The
       links become „Změnit fotku 📷" + „Odebrat fotku", and removing it brings back the
       letter / ★.
-    - **Processing** (`makeProfilePhoto`):
-      - decoded via `<img>`, so iPhone EXIF rotation is applied
-      - a **centre square crop**, drawn straight to 256×256
+    - **Crop screen (Dec 2026, replaced the fixed centre crop):** after choosing a photo,
+      a popup „Uprav fotku" / „Adjust your photo" (`<dialog id="crop">`, Filtry style)
+      shows the photo under a round mask (`.crop-mask`, a dark `box-shadow` outside the
+      circle; fixed black/white because it sits on the photo).
+      - Drag (finger / mouse) moves the photo; pinch with two fingers zooms around the
+        fingers; the slider „Přiblížení" (`#crop-zoom`, 1×–3×) and the mouse wheel zoom
+        too. Keyboard on the focused area: arrows move (Shift = more), + / − zoom.
+      - The photo **always fills the circle**: `clampCrop()` never lets an edge inside,
+        and 1× = the short side exactly fills it.
+      - Smooth on old phones: only a CSS `transform` on one canvas, at most once per
+        frame (`requestAnimationFrame`); `touch-action: none` + blocked `touchmove`.
+      - „Uložit" draws exactly the chosen square to 256×256 (`cropToProfilePhoto`).
+        „Zrušit" / ✕ / Esc / tap outside save nothing; the old photo stays.
+      - The app keeps only the 256×256 result, so changing the crop later means picking
+        the photo again.
+    - **Processing:**
+      - `makeCropSource(file)`: decoded via `<img>`, so iPhone EXIF rotation is applied,
+        then drawn into a working canvas with the short side at most 1024 px
+        (`CROP_WORK_SIDE`), so huge photos don't stay in memory
+      - crop state `crop = { w, h, cx, cy, z }` (centre of the chosen square in the
+        working copy + zoom); the square's side is `min(w, h) / z`
       - stored as JPEG 0.85 data URL in localStorage key `sideQuestProfilePhoto`
         (~20–30 kB for a real photo)
     - **Only our own JPEG is accepted:** `loadProfilePhoto` uses the stored value only
@@ -104,7 +122,6 @@ A small web page that gives overwhelmed young women working in corporate a rando
       swatch; opening the app again without `?datum=` (before 1. 12.) goes back to the
       previous theme.
     - Next year it comes back by itself (the dates repeat every year).
-  - **Still to do:** a better photo crop (see roadmap).
 - **„🌟 Quest dne" (Nov 2026):** one shared quest for everyone per day.
   - **Placement (owner's choice):** a compact 44 px outline pill „🌟 Quest dne"
     (`.daily-open`) at the **top left** of the main screen, on the same row as the
@@ -838,7 +855,8 @@ No frameworks, no build step, nothing to install. Supabase is called with a plai
   - The only fixed colours are on the share image canvas (always wine), the Advent warm
     light / snow, the Vánoce decorations (bulbs `#E03B3B #F2C94C #2E9E5B #3B82D6
     #E07A3B`, flakes `#9DB8C9`; the same bulbs + gold `#F2C94C` on the Christmas share image),
-    and the white dashed safe-zone lines in the share preview (it's always wine / a photo).
+    the white dashed safe-zone lines in the share preview (it's always wine / a photo),
+    and the dark mask + white ring of the photo crop screen (it sits on the photo).
 - Fonts (Google Fonts): Playfair Display for headings and quest text, Montserrat for
   everything else.
 - Must also look good on a phone.
@@ -894,7 +912,12 @@ No frameworks, no build step, nothing to install. Supabase is called with a plai
     - The tests reload the page mid-way, so carry the results over in sessionStorage.
     - **Photo:**
       - the EXIF-6 test photo comes out upright in the 256×256 square
-      - 8000×6000 works (centre crop) and is stored small
+      - 8000×6000 works (working copy ≤ 1024 on the short side) and is stored small
+      - crop screen: starts at 1× centred and covers the circle; drag, far drags (edges
+        never inside), pinch (finger distance ×2 = zoom ×2, max 3×), slider, wheel and
+        keys; the saved 256×256 equals the visible square (compare with a reference
+        drawn from the working copy); ✕ / Esc / Zrušit keep the old photo
+      - simulate drag / pinch with `PointerEvent`s (two `pointerId`s) on `#crop-area`
       - both circles update, and the photo survives a reload
       - Odebrat brings back the letter
       - a broken file gives the friendly message
@@ -996,7 +1019,8 @@ writing code.
     name, streak, stats, deník, Napiš mi, Instagram, credit and Začít znovu; the main
     screen is lightened.
   - **Phase 2:**
-    - ~~**profile photo**~~ done (Nov 2026): centre crop, 256×256, localStorage only
+    - ~~**profile photo**~~ done (Nov 2026): 256×256, localStorage only (crop screen
+      since Dec 2026)
     - ~~**colour themes**~~ done (Nov 2026): Víno, Levandule, Šalvěj, Noc (yellow), see
       above
   - **More colours (owner's wish):**
@@ -1004,9 +1028,8 @@ writing code.
       checks its contrast automatically)
     - more colour options for the share image / card (today always brand wine), e.g.
       picking a card colour or matching the chosen theme
-  - **Better photo crop (owner's wish):** let her move / zoom the photo inside the
-    circle before saving, instead of the fixed centre crop. E.g. drag + pinch on a
-    preview circle, then save the chosen 256×256 square.
+  - ~~**Better photo crop**~~ – done (Dec 2026): crop screen with drag, pinch, slider,
+    saves the chosen 256×256 square.
   - The original idea notes follow. Goal:
   a lighter main screen (the owner finds the app getting heavy and samey).
   - **Entry:** a round avatar button in the top-right corner (her photo, else her first

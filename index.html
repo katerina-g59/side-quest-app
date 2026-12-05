@@ -1242,6 +1242,65 @@
     .share-guide-bottom { top: calc((1920 - 320) / 1920 * 100%); }
     .share-stage.show-guides .share-guide { opacity: 1; }
 
+    /* ===== Okno "Uprav fotku" (výřez profilové fotky) ===== */
+    .crop-area {
+      position: relative;
+      /* Na nízkých telefonech se čtverec zmenší, aby byla vidět obě tlačítka */
+      width: min(280px, 100%, max(160px, 100vh - 405px));
+      width: min(280px, 100%, max(160px, 100svh - 405px));
+      aspect-ratio: 1 / 1;
+      margin: 8px auto 0;
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--brown);
+      touch-action: none;              /* tah prstem neroluje stránku */
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+      cursor: grab;
+      outline: none;
+    }
+    .crop-area.dragging { cursor: grabbing; }
+    .crop-area:focus-visible { box-shadow: 0 0 0 3px var(--wine); }
+
+    /* Fotka se posouvá a zvětšuje jen přes transform (plynulé i na starých telefonech) */
+    .crop-image {
+      position: absolute;
+      left: 0;
+      top: 0;
+      transform-origin: 0 0;
+      will-change: transform;
+      pointer-events: none;
+    }
+
+    /* Kolečko: všechno mimo něj ztmavené. Barvy pevné – leží přes fotku, ne přes motiv. */
+    .crop-mask {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.5), inset 0 0 0 2px rgba(255, 255, 255, 0.85);
+      pointer-events: none;
+    }
+
+    .crop-zoom-label {
+      display: block;
+      margin-top: 16px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--wine);
+      text-align: center;
+    }
+
+    .crop-zoom {
+      display: block;
+      width: min(280px, 100%);
+      min-height: 44px;
+      margin: 0 auto;
+      accent-color: var(--wine);
+      cursor: pointer;
+    }
+
     .share-hint {
       margin: 8px 0 0;
       font-size: 0.8rem;
@@ -1968,6 +2027,33 @@
   </dialog>
 
   <!-- Okno "Napiš mi 💌": nahlášení chyby, zpětná vazba nebo návrh questu (ukládá se do Supabase) -->
+  <!-- Okno "Uprav fotku": výřez profilové fotky. Fotka zůstává jen v prohlížeči, nikam se neposílá. -->
+  <dialog class="journal filters crop" id="crop" aria-labelledby="crop-title">
+    <div class="journal-inner">
+      <div class="journal-header">
+        <h2 id="crop-title" data-i18n="crop.title" tabindex="-1" autofocus>Uprav fotku</h2>
+        <button class="icon-close" id="crop-close" data-i18n-aria="common.close" aria-label="Zavřít">✕</button>
+      </div>
+
+      <!-- Fotka se posouvá prstem / myší, přibližuje dvěma prsty, kolečkem myši nebo posuvníkem.
+           Ztmavené okolí ukazuje, co bude v kolečku. -->
+      <div class="crop-area" id="crop-area" tabindex="0" role="group"
+           data-i18n-aria="crop.areaAria" aria-label="Výřez fotky. Šipky posouvají fotku, plus a mínus přibližují.">
+        <canvas class="crop-image" id="crop-image" width="1" height="1"></canvas>
+        <div class="crop-mask" aria-hidden="true"></div>
+      </div>
+      <p class="share-hint" data-i18n="crop.hint">Posuň fotku prstem, přibliž dvěma prsty nebo posuvníkem</p>
+
+      <label class="crop-zoom-label" for="crop-zoom" data-i18n="crop.zoom">Přiblížení</label>
+      <input class="crop-zoom" id="crop-zoom" type="range" min="1" max="3" step="0.01" value="1">
+
+      <div class="filters-actions">
+        <button type="button" class="filters-confirm" id="crop-save" data-i18n="crop.save">Uložit</button>
+        <button type="button" class="filters-reset" id="crop-cancel" data-i18n="crop.cancel">Zrušit</button>
+      </div>
+    </div>
+  </dialog>
+
   <dialog class="journal filters feedback" id="feedback" aria-labelledby="feedback-title">
     <div class="journal-inner">
       <div class="journal-header">
@@ -4124,9 +4210,14 @@
       }
     }
 
-    // Udělá z fotky malý čtverec ze středu: otočí se podle údajů z fotoaparátu (iPhone),
-    // ořízne na čtverec a rovnou zmenší na 256×256, takže ani obří fotka nezahltí paměť.
-    async function makeProfilePhoto(file) {
+    // ----- Výřez profilové fotky ("Uprav fotku") -----
+    // SOUKROMÍ: fotka se jen přečte a nakreslí tady v prohlížeči, nikam se neposílá.
+    const CROP_WORK_SIDE = 1024;   // pracovní kopie: kratší strana max 1024 px (stačí i na 3× přiblížení)
+    const CROP_MAX_ZOOM = 3;
+
+    // Otevře fotku přes <img> (prohlížeč ji sám otočí podle údajů z fotoaparátu – iPhone)
+    // a rovnou ji zmenší na pracovní kopii, takže ani obří fotka nezůstane v paměti.
+    async function makeCropSource(file) {
       const url = URL.createObjectURL(file);
       try {
         const img = new Image();
@@ -4134,19 +4225,212 @@
         await img.decode();
         const w = img.naturalWidth, h = img.naturalHeight;
         if (!w || !h) throw new Error("Prázdný obrázek");
-        const side = Math.min(w, h);
+        const k = Math.min(1, CROP_WORK_SIDE / Math.min(w, h));
         const canvas = document.createElement("canvas");
-        canvas.width = PROFILE_PHOTO_SIZE;
-        canvas.height = PROFILE_PHOTO_SIZE;
+        canvas.width = Math.max(1, Math.round(w * k));
+        canvas.height = Math.max(1, Math.round(h * k));
         const ctx = canvas.getContext("2d");
         ctx.imageSmoothingQuality = "high";
-        ctx.drawImage(img, (w - side) / 2, (h - side) / 2, side, side, 0, 0, PROFILE_PHOTO_SIZE, PROFILE_PHOTO_SIZE);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
         img.src = "";
-        return canvas.toDataURL("image/jpeg", 0.85);
+        return canvas;
       } finally {
         URL.revokeObjectURL(url);
       }
     }
+
+    const cropDialog = document.getElementById("crop");
+    const cropArea = document.getElementById("crop-area");
+    const cropImage = document.getElementById("crop-image");
+    const cropZoom = document.getElementById("crop-zoom");
+    // Stav výřezu: střed kolečka v pixelech pracovní kopie (cx, cy) a přiblížení z (1–3).
+    // Při z = 1 se kratší strana fotky přesně vejde do kolečka.
+    let crop = null;          // { w, h, cx, cy, z }
+    let cropFrame = 0;
+    const cropPointers = new Map();   // prsty / myš, které právě drží fotku
+    let cropLastDragEnd = 0;
+
+    // Strana viditelného čtverce v pixelech fotky
+    function cropSide() { return Math.min(crop.w, crop.h) / crop.z; }
+
+    // Fotka musí vždy vyplnit celé kolečko (žádné prázdné okraje)
+    function clampCrop() {
+      crop.z = Math.min(CROP_MAX_ZOOM, Math.max(1, crop.z));
+      const half = cropSide() / 2;
+      crop.cx = Math.min(crop.w - half, Math.max(half, crop.cx));
+      crop.cy = Math.min(crop.h - half, Math.max(half, crop.cy));
+    }
+
+    // Posun a zvětšení fotky jen přes transform, nejvýš jednou za snímek obrazovky
+    function renderCrop() {
+      cropFrame = 0;
+      if (!crop) return;
+      const size = cropArea.clientWidth;
+      const s = size / cropSide();
+      const x = size / 2 - crop.cx * s;
+      const y = size / 2 - crop.cy * s;
+      cropImage.style.transform = "translate3d(" + x.toFixed(2) + "px," + y.toFixed(2) + "px,0) scale(" + s.toFixed(5) + ")";
+    }
+    function scheduleCrop() {
+      if (!cropFrame) cropFrame = requestAnimationFrame(renderCrop);
+    }
+    window.addEventListener("resize", () => { if (crop) renderCrop(); });
+
+    // Přiblížení na novou hodnotu tak, aby bod pod prsty / kurzorem (px, py v kolečku) zůstal na místě
+    function zoomCropAt(z, px, py) {
+      const size = cropArea.clientWidth;
+      const sOld = size / cropSide();
+      const imgX = crop.cx + (px - size / 2) / sOld;
+      const imgY = crop.cy + (py - size / 2) / sOld;
+      crop.z = Math.min(CROP_MAX_ZOOM, Math.max(1, z));
+      const sNew = size / cropSide();
+      crop.cx = imgX - (px - size / 2) / sNew;
+      crop.cy = imgY - (py - size / 2) / sNew;
+      clampCrop();
+      cropZoom.value = String(crop.z);
+      scheduleCrop();
+    }
+
+    function moveCropBy(dx, dy) {
+      const s = cropArea.clientWidth / cropSide();
+      crop.cx -= dx / s;
+      crop.cy -= dy / s;
+      clampCrop();
+      scheduleCrop();
+    }
+
+    function openCrop(source) {
+      cropImage.width = source.width;
+      cropImage.height = source.height;
+      cropImage.getContext("2d").drawImage(source, 0, 0);
+      crop = { w: source.width, h: source.height, cx: source.width / 2, cy: source.height / 2, z: 1 };
+      cropZoom.value = "1";
+      cropPointers.clear();
+      cropDialog.showModal();
+      renderCrop();
+    }
+
+    // Uloží přesně to, co je v kolečku, jako 256×256 JPEG (jen v tomhle zařízení)
+    function cropToProfilePhoto() {
+      const side = cropSide();
+      const canvas = document.createElement("canvas");
+      canvas.width = PROFILE_PHOTO_SIZE;
+      canvas.height = PROFILE_PHOTO_SIZE;
+      const ctx = canvas.getContext("2d");
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(cropImage, crop.cx - side / 2, crop.cy - side / 2, side, side, 0, 0, PROFILE_PHOTO_SIZE, PROFILE_PHOTO_SIZE);
+      return canvas.toDataURL("image/jpeg", 0.85);
+    }
+
+    // Prsty / myš: jeden prst posouvá, dva prsty přibližují (střed mezi prsty zůstává na místě)
+    function cropPoint(e) {
+      const r = cropArea.getBoundingClientRect();
+      return { x: e.clientX - r.left, y: e.clientY - r.top };
+    }
+    cropArea.addEventListener("pointerdown", e => {
+      if (!crop || (e.pointerType === "mouse" && e.button !== 0)) return;
+      e.preventDefault();
+      cropArea.focus({ preventScroll: true });
+      try { cropArea.setPointerCapture(e.pointerId); } catch (err) {}
+      cropPointers.set(e.pointerId, cropPoint(e));
+      cropArea.classList.add("dragging");
+    });
+    cropArea.addEventListener("pointermove", e => {
+      if (!crop || !cropPointers.has(e.pointerId)) return;
+      e.preventDefault();
+      const now = cropPoint(e);
+      const before = cropPointers.get(e.pointerId);
+      let other = null;   // druhý prst (když jsou dva)
+      for (const [id, p] of cropPointers) { if (id !== e.pointerId) { other = p; break; } }
+      cropPointers.set(e.pointerId, now);
+      if (!other) {
+        moveCropBy(now.x - before.x, now.y - before.y);
+        return;
+      }
+      // Dva prsty: přiblížení podle změny vzdálenosti (kolem středu mezi prsty) + posun středu
+      const midBefore = { x: (other.x + before.x) / 2, y: (other.y + before.y) / 2 };
+      const midNow = { x: (other.x + now.x) / 2, y: (other.y + now.y) / 2 };
+      const distBefore = Math.hypot(other.x - before.x, other.y - before.y) || 1;
+      const distNow = Math.hypot(other.x - now.x, other.y - now.y) || 1;
+      zoomCropAt(crop.z * distNow / distBefore, midBefore.x, midBefore.y);
+      moveCropBy(midNow.x - midBefore.x, midNow.y - midBefore.y);
+    });
+    function endCropPointer(e) {
+      if (!cropPointers.delete(e.pointerId)) return;
+      if (!cropPointers.size) {
+        cropArea.classList.remove("dragging");
+        cropLastDragEnd = Date.now();
+      }
+    }
+    cropArea.addEventListener("pointerup", endCropPointer);
+    cropArea.addEventListener("pointercancel", endCropPointer);
+    cropArea.addEventListener("lostpointercapture", endCropPointer);
+    // Pojistka pro starší Safari: tah po fotce nikdy neroluje stránku (ani gesto přiblížení stránky)
+    cropArea.addEventListener("touchmove", e => e.preventDefault(), { passive: false });
+
+    // Kolečko myši / touchpad: přiblížení kolem kurzoru
+    cropArea.addEventListener("wheel", e => {
+      if (!crop) return;
+      e.preventDefault();
+      const p = cropPoint(e);
+      zoomCropAt(crop.z * Math.exp(-e.deltaY * 0.002), p.x, p.y);
+    }, { passive: false });
+
+    // Posuvník: přiblížení kolem středu kolečka
+    cropZoom.addEventListener("input", () => {
+      if (!crop) return;
+      const half = cropArea.clientWidth / 2;
+      zoomCropAt(Number(cropZoom.value), half, half);
+    });
+
+    // Klávesnice: šipky posouvají (Shift = víc), + / − přibližují
+    cropArea.addEventListener("keydown", e => {
+      if (!crop) return;
+      const step = e.shiftKey ? 40 : 10;
+      const half = cropArea.clientWidth / 2;
+      if (e.key === "ArrowLeft") moveCropBy(step, 0);
+      else if (e.key === "ArrowRight") moveCropBy(-step, 0);
+      else if (e.key === "ArrowUp") moveCropBy(0, step);
+      else if (e.key === "ArrowDown") moveCropBy(0, -step);
+      else if (e.key === "+" || e.key === "=") zoomCropAt(crop.z + 0.1, half, half);
+      else if (e.key === "-" || e.key === "_") zoomCropAt(crop.z - 0.1, half, half);
+      else return;
+      e.preventDefault();
+    });
+
+    // Uložit / Zrušit (✕, Esc a klepnutí vedle = Zrušit: stará fotka zůstane)
+    document.getElementById("crop-save").addEventListener("click", () => {
+      if (!crop) return;
+      let photo = null;
+      try { photo = cropToProfilePhoto(); } catch (e) {}
+      cropDialog.close();
+      if (!photo) { showProfilePhotoNote(t("photo.error")); return; }
+      if (saveProfilePhoto(photo)) {
+        profilePhotoMemory = null;
+        showProfilePhotoNote("");
+      } else {
+        profilePhotoMemory = photo;   // ukáže se aspoň do zavření appky
+        showProfilePhotoNote(t("profile.photoSaveError"));
+      }
+      renderProfileName();
+    });
+    document.getElementById("crop-cancel").addEventListener("click", () => cropDialog.close());
+    document.getElementById("crop-close").addEventListener("click", () => cropDialog.close());
+    cropDialog.addEventListener("click", e => {
+      // Klepnutí vedle zavře – ale ne hned po tahu, který skončil mimo fotku
+      if (e.target === cropDialog && Date.now() - cropLastDragEnd > 400) cropDialog.close();
+    });
+    // Po zavření se pracovní kopie fotky zahodí
+    cropDialog.addEventListener("close", () => {
+      if (cropDialog.open) return;
+      crop = null;
+      cropPointers.clear();
+      cropArea.classList.remove("dragging");
+      if (cropFrame) { cancelAnimationFrame(cropFrame); cropFrame = 0; }
+      cropImage.width = 1;
+      cropImage.height = 1;
+      cropImage.style.transform = "";
+    });
 
     function showProfilePhotoNote(text) {
       const note = document.getElementById("profile-photo-note");
@@ -4181,22 +4465,17 @@
       profilePhotoInput.value = "";
       if (!file) return;
       showProfilePhotoNote(t("photo.loading"));
-      let photo = null;
+      let source = null;
       try {
-        photo = await makeProfilePhoto(file);
+        source = await makeCropSource(file);
       } catch (e) {}
-      if (!photo) {
-        showProfilePhotoNote(t("photo.error"));
+      if (!source) {
+        showProfilePhotoNote(t("photo.error"));   // stará fotka zůstává
         return;
       }
-      if (saveProfilePhoto(photo)) {
-        profilePhotoMemory = null;
-        showProfilePhotoNote("");
-      } else {
-        profilePhotoMemory = photo;   // ukáže se aspoň do zavření appky
-        showProfilePhotoNote(t("profile.photoSaveError"));
-      }
-      renderProfileName();
+      showProfilePhotoNote("");
+      // Uložení až po "Uložit" v okně výřezu
+      if (document.getElementById("profile").open) openCrop(source);
     });
 
     // "Odebrat fotku": zpátky písmeno (nebo hvězdička)
