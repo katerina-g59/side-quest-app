@@ -298,10 +298,11 @@ A small web page that gives overwhelmed young women working in corporate a rando
     `MutationObserver` copies `undo`'s `hidden`; shares `lastDone`). In the deník, a
     button on every completed quest; the share popup opens on top of the deník.
   - Popup (Filtry style: ✕, tap outside, Esc), top to bottom:
-    - live preview (`<canvas id="share-preview">`, 1080×1920 shown small)
+    - live preview (`#share-stage`, 1080×1920 shown small) with a movable card (see
+      "Moving the card" below), and under it the quiet hint „Kartičku můžeš posunout
+      prstem ↕" / „Drag the card up or down ↕" (`share.dragHint`)
     - „Přidej fotku ze svého questu 📷" (`<input type=file accept="image/*">`, so the
       phone offers gallery + camera); with a photo: „Změnit fotku 📷" + link „Bez fotky"
-    - „Kartička" Nahoře / Dole (default Dole)
     - „Sdílet" (primary)
     - „Stáhnout jen kartičku" (smaller secondary)
     - „Tvoje fotka nikam neodchází 🔒"
@@ -319,6 +320,28 @@ A small web page that gives overwhelmed young women working in corporate a rando
       - pills for level + category
       - „Side Quest Generátor · @after_hours_project_" in Montserrat
     - **Card position:** kept out of Instagram's top 260 px and bottom 320 px.
+    - **Moving the card (Dec 2026, replaced the Nahoře / Dole buttons):**
+      - The preview has two layers: `#share-preview` (the background: photo / wine /
+        Christmas lights, drawn once by `drawStoryBackground`) and `#share-card-layer`
+        (only the card + its shadow, drawn by `drawCardLayer`).
+      - Dragging (finger or mouse, pointer events, up / down only) moves the card layer
+        with `transform` only, at most once per frame (`requestAnimationFrame`), so it's
+        smooth on old phones. `touch-action: none` (+ `touchmove` preventDefault for old
+        Safari) stops the page from scrolling.
+      - The position is `shareCardY`, the card's top edge in 1080×1920 pixels, clamped by
+        `cardYRange()` to 260 … 1600 − card height. Default (`defaultCardY`): the card's
+        centre at 2/3 of the height (lower third), moved up only if the card is too tall.
+        It resets every time the popup opens; adding a photo keeps it.
+      - On release, `prepareStoryBlob()` builds the final JPEG with `composeStory()`
+        (background + `drawCard` at `shareCardY`), so the image matches the preview
+        exactly. „Sdílet" shows „Připravuju obrázek…" for that moment.
+      - While dragging (and while the card has keyboard focus), two faint dashed lines
+        show the safe zone (`.share-guide`, HTML only, never in the image).
+      - Keyboard: the card layer is focusable (`role="slider"`, label `share.moveAria`
+        „Posuň kartičku šipkami nahoru a dolů" / „Move the card with the up and down
+        arrow keys"). ↑ / ↓ = 40 px, Shift = 160 px, PageUp / PageDown = 240 px,
+        Home / End = top / bottom limit. The image is rebuilt 250 ms after the last key.
+      - The card-only PNG („Stáhnout jen kartičku") doesn't depend on the position.
     - **🎄 Christmas version (Dec 2026)** for the 24 Advent calendar quests (from the
       calendar or the deník, also after December). `adventDayOf(quest)` finds the window
       number from `adventMap`, or from `overridesCache` (special days 1.–24. 12.).
@@ -813,8 +836,9 @@ No frameworks, no build step, nothing to install. Supabase is called with a plai
   - **Never hard-code a colour in CSS** (it would break the other themes, especially
     Noc, where the roles swap: dark background, light text, yellow main colour).
   - The only fixed colours are on the share image canvas (always wine), the Advent warm
-    light / snow, and the Vánoce decorations (bulbs `#E03B3B #F2C94C #2E9E5B #3B82D6
-    #E07A3B`, flakes `#9DB8C9`; the same bulbs + gold `#F2C94C` on the Christmas share image).
+    light / snow, the Vánoce decorations (bulbs `#E03B3B #F2C94C #2E9E5B #3B82D6
+    #E07A3B`, flakes `#9DB8C9`; the same bulbs + gold `#F2C94C` on the Christmas share image),
+    and the white dashed safe-zone lines in the share preview (it's always wine / a photo).
 - Fonts (Google Fonts): Playfair Display for headings and quest text, Montserrat for
   everything else.
 - Must also look good on a phone.
@@ -840,8 +864,17 @@ No frameworks, no build step, nothing to install. Supabase is called with a plai
   - a copy with a wrong `SUPABASE_URL` shows the friendly error, and the button retries
   - „Sdílet 📤":
     - The button shows and hides with „Zpět", and the deník has one per quest.
-    - The image is 1080×1920 with the card top/bottom inside the safe zone, and a long
-      quest fits at 44 px or more.
+    - The image is 1080×1920 with the card inside the safe zone at both drag limits, and
+      a long quest fits at 44 px or more.
+    - Moving the card: simulate drags with `PointerEvent`s on `#share-card-layer` and keys
+      on it. Check that the card's visible spot in the preview (layer position) equals
+      `shareCardY` and that the final image equals a reference drawn at that spot (and
+      differs from one 30 px off): default, after a drag, both limits, after keys, a long
+      quest and the Advent card. Also guides on drag / keyboard focus, `touch-action`,
+      the blocked `touchmove`, and that reopening starts in the lower third again.
+    - Headless Edge doesn't wait for `toBlob` / image decoding in virtual time: check the
+      composed canvas (wrap `canvasToBlob` and keep only the last 2 canvases, or memory
+      runs out).
     - The card-only PNG has transparent corners.
     - A JPEG with EXIF orientation 6 comes out upright, and an 8000×6000 photo works.
     - The share / fallback paths work (stub `navigator.share` / `canShare`).
@@ -953,8 +986,8 @@ writing code.
 - ~~**Multi-select in filters**~~ – done (Nov 2026): several options per section, one tag
   per option.
 - ~~**Sharing a completed quest as an Instagram story**~~ – done (Nov 2026): „Sdílet 📤".
-- **Freely movable card on the share image (drag with a finger)**, instead of only
-  Nahoře / Dole.
+- ~~**Freely movable card on the share image (drag with a finger)**~~ – done (Dec 2026):
+  drag up / down, arrow keys, safe-zone lines; the Nahoře / Dole buttons are gone.
 - ~~**Quest dne**~~ – done (Nov 2026): daily shared quest, special days, special-only quests.
 - ~~**Streak**~~ – done (Nov 2026) as a gentle **weekly** streak (any quest counts), see
   above. (The original idea was days in a row of Quest dne; the owner chose weeks.)
